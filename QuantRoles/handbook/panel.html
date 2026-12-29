@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>台股研究底表 · 上市和上柜</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f5;color:#162c30;font:14px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}header{background:#113938;color:#f4faf7;padding:24px 4.3% 50px}main{margin:-27px auto 30px;width:91.4%}header div,.flex{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header h1{font-size:29px;letter-spacing:1px;margin:4px 0}h2{font-size:17px;margin:0}p{margin:4px 0}small{font-size:12px;color:#647778}header p,header small{color:#b3d7ce}header b{color:#88e3bf;letter-spacing:2px;font-size:12px}
+section,aside{background:white;border:1px solid #dce5e0;border-radius:12px;overflow:hidden}.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}.m{padding:14px 18px}.m strong{display:block;font-size:26px;line-height:1.4;color:#153d3b}.bar{height:4px;background:#eaf0ec;border-radius:3px;margin-top:10px}.bar i{height:100%;display:block;background:#239078;border-radius:3px}.bar .warn{background:#b97c23}.m span{display:block;font-size:13px;color:#536c69}
+nav{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0}input,select,button{border:1px solid #cdd9d4;background:white;font:inherit;border-radius:7px;color:inherit;padding:7px 10px}input{flex:1;min-width:180px}button,select,summary{cursor:pointer}button:hover{background:#e5f4ef}button:disabled{opacity:.42;cursor:auto}select:focus,input:focus,button:focus-visible,a:focus-visible{outline:2px solid #0d856a}label{display:flex;align-items:center;gap:6px}input[type=checkbox]{min-width:auto;accent-color:#10755f}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 302px;gap:14px;align-items:start}.scroll{max-height:558px;overflow:auto}table{border-collapse:separate;border-spacing:0;width:100%;white-space:nowrap;text-align:right;font-size:13px}td,th{padding:9px 11px;border-bottom:1px solid #edf0ed}th{position:sticky;top:0;z-index:1;font-size:12px;font-weight:600;color:#476261;background:#ecf2ef}th button,td button{background:transparent;border:0;padding:0;font:inherit;font-weight:600}td button{color:#126851}td:first-child,th:first-child{text-align:left;position:sticky;left:0;background:white;z-index:1}th:first-child{background:#ecf2ef;z-index:2}tr.sel td,tr:hover td{background:#eff9f4}td:nth-child(2),th:nth-child(2){text-align:left}td small{margin-right:7px}tbody tr{cursor:pointer}.na{color:#8a9998}.minus{color:#985322}.foot,.subhead{padding:12px 15px}.foot button{padding:4px 10px}.foot{border-top:1px solid #e0e8e4}.subhead span{color:#316c62;font-size:13px}aside{padding:18px}aside h2{font-size:20px}.tag{margin:6px 0 12px;display:inline-block;background:#deefe8;color:#16644c;padding:3px 9px;border-radius:6px}aside div.flex{margin-top:10px;font-size:13px}aside .bar{margin:4px 0}hr{border:0;border-top:1px solid #e4ebe8;margin:16px 0}.note{color:#755314;background:#fbf5e7;padding:10px;border-radius:6px;margin:12px 0 6px;font-size:13px}details{margin:14px 0 6px;background:white;border:1px solid #dbe6e1;padding:12px 16px;border-radius:10px;line-height:1.8}details p{margin:7px 0}summary{font-weight:600}a{color:#116c56}footer{color:#596d68;font-size:12px}#dates{font-size:13px}
+@media(max-width:1060px){.layout{grid-template-columns:1fr}aside{order:-1}aside #ranks{display:grid;grid-template-columns:1fr 1fr;column-gap:22px}.scroll{max-height:500px}}@media(max-width:700px){.metrics{grid-template-columns:1fr 1fr;gap:7px}.m{padding:10px}.m strong{font-size:23px}header h1{font-size:23px}main{width:95%}nav{gap:6px}nav>*{max-width:100%}aside{order:1}aside #ranks{display:block}th,td{padding:9px 7px}td:first-child,th:first-child{max-width:155px;overflow:hidden;text-overflow:ellipsis}td small{font-size:11px}#dates{font-size:12px}}
+</style></head><body>
+<header><div><b>QUANT RESEARCH　 /　 TW</b><small id="cut"></small></div><h1>台股研究底表</h1><p id="dates">按市场、行业和披露期比较。请在浏览器中打开生成的离线页面。</p></header>
+<main>
+<div class="metrics" id="metrics"></div>
+<noscript>本页的筛选和展示需要 JavaScript。数据已内嵌，无需联网。</noscript>
+<nav>
+<input id="search" aria-label="股票代码或名称" placeholder="输入代码或名称，如 1101">
+<select id="board" aria-label="板块"><option value="">全部板块</option><option value="L">上市</option><option value="O">上柜</option></select>
+<select id="sector" aria-label="产业"><option value="">全部产业</option></select>
+<select id="quality" aria-label="数据覆盖"><option value="">全部覆盖情况</option><option value="full">表内八项均有值</option><option value="partial">存在缺项</option><option value="nope">缺有效本益比</option><option value="neg">报表期合并净利率为负</option><option value="flag">口径待复核</option></select>
+<button id="clear">重置</button></nav>
+<div class="layout">
+<section><div class="flex subhead"><h2 id="count">主档记录</h2><span>点列名排序，点公司查看同业分位</span></div>
+<div class="scroll" id="scroll"><table><thead id="labels"></thead><tbody id="body"></tbody></table></div>
+<div class="flex foot"><small>“—” 为缺失或不适用。金额以新台币计。</small><div><button id="prev">上页</button> <span id="page"></span> <button id="next">下页</button></div></div>
+</section>
+<aside id="focus" aria-live="polite"></aside></div>
+<details><summary>查看数据时点、统计方法和缺口</summary><div id="scope"></div>
+<p>同一板块、同一产业代码、同一指标和期间计算分位。分位 = 100 ×（小于该值的数量 + 同值数量的一半）÷ 有效样本数。有效样本不足 5 时隐藏分位。分位仅代表数字大小，高本益比或高负债不代表更优。</p>
+<p>营收年增为公告月与去年同月相比的变化。毛利率、营业利润率、合并净利率（含非控股权益）以一般业损益表相应项目除以同表正营业收入。EPS 使用产业 EPS 表。保留原始报表期间，可能为年初至该季累计，未还原为单季。负债比为总负债除以总资产。本益比取公开的正值，不推算预估本益比。</p>
+<p>该表是公司主档截面，含可能不适合通用口径的证券。财务期、申报时间、报价日及采集日期不同。尚未对齐历史成分、流动性、可交易状态和复权，不可回填至过去。对一家公司单期亏损或营收下滑，不能据此断言长期衰退。</p>
+<p>口径待复核提示包含基期缺失或非正、绝对年增达 1,000%（仅为检查提示）、本益比与收盘口径、期间或归属差异等。去年同期基数非正或缺失的年增保留原表值，但不参加分位。营收原始数值按公布单位展示。财报预期、题材兑现、公众关注、市场共识和开盘委托队列均待单独核实。本页只给研究起点，不给买卖建议。</p></details>
+<footer>来源与加工说明 · 台湾证券交易所、证券柜台买卖中心公开资料。依据<a href="https://data.gov.tw/license" target="_blank" rel="noopener">政府资料开放授权条款第 1 版</a>整理。数据由本地脚本关联和计算，原机构未对分析背书。<br>
+上市　<a href="https://openapi.twse.com.tw/">TWSE</a>　<a href="https://data.gov.tw/dataset/18420">月营收</a>　<a href="https://data.gov.tw/dataset/91998">损益表</a>　<a href="https://data.gov.tw/dataset/11549">收盘</a>　<a href="https://data.gov.tw/dataset/11764">本益比</a>　/　上柜　<a href="https://www.tpex.org.tw/openapi/">TPEx</a>　<a href="https://data.gov.tw/dataset/56510">月营收</a>　<a href="https://data.gov.tw/dataset/94853">损益表</a>　<a href="https://data.gov.tw/dataset/11371">收盘</a>　<a href="https://data.gov.tw/dataset/11373">本益比</a></footer>
+</main>
+<script>
+'use strict';
+const data=/*PAYLOAD*/null;
+if(data){
+const $=id=>document.getElementById(id),rows=data.rows;
+function el(tag,txt,cl){const item=document.createElement(tag);if(txt!==undefined)item.textContent=txt;if(cl)item.className=cl;return item}
+function line(node,a,b){const d=el('div',undefined,'flex');d.append(el('span',a),el('b',b));node.append(d)}
+function bar(node,num,warn){const d=el('div',undefined,'bar'),i=el('i');i.style.width=Math.max(0,Math.min(100,num))+'%';if(warn)i.className='warn';d.append(i);node.append(d)}
+const f=x=>x.toLocaleString('en-US'), fmt=(v,k)=>v==null?'—':typeof v==='number'?v.toFixed(2)+(['debt','net','gross','op','yoy'].includes(k)?'%':''):v;
+const names={code:'代码 / 公司',industry:'产业',yoy:'营收年增',gross:'毛利率',net:'净利率',eps:'EPS',pe:'本益比',price:'收盘价',op:'营益率',debt:'负债比'};
+const fields=Object.keys(names), all=rows.length;
+let key='code',asc=true,page=0,current=null,items=[],size=40;
+function period(k){const t=[...new Set(rows.map(r=>r[k]).filter(Boolean))].sort();return t.length===0?'待核对':t.length===1?t[0]:t[0]+' 至 '+t[t.length-1]}
+$('cut').textContent='采集截点　'+data.as_of.replace('T',' ');
+$('dates').textContent='营收 '+period('month')+'　/　一般业财报 '+period('period')+'　/　行情 '+period('price_date')+'　·　当期快照，非实时行情';
+for(const [label,n,desc] of [['公司主档',all,'上市 '+f(rows.filter(r=>r.board==='L').length)+' · 上柜 '+f(rows.filter(r=>r.board==='O').length)],['营收年增有值',rows.filter(r=>r.yoy!=null).length],['一般业毛利率有值',rows.filter(r=>r.gross!=null).length],['表中八项均有值',rows.filter(r=>!r.missing.length).length]]){
+const m=el('section',undefined,'m');m.append(el('span',label),el('strong',f(n)),el('small',desc||'覆盖 '+(100*n/all).toFixed(1)+'% · 缺 '+f(all-n)));bar(m,100*n/all,false);$('metrics').append(m)}
+for(const v of [...new Set(rows.map(r=>r.industry))].sort((a,b)=>a.localeCompare(b,'zh'))) $('sector').add(new Option(v,v));
+$('scope').append(el('p','行情 '+period('price_date')+'。本益比 '+period('pe_date')+'。EPS 报表期 '+period('eps_period')+'。资产负债表 '+period('bs_period')+'。缺失源 '+(data.missing_sources.join(', ')||'无。接口返回不等于所有行均可用。')));
+function focus(r){
+ const c=$('focus');c.replaceChildren();if(!r){c.append(el('p','没有匹配公司，请调整筛选。'));return}
+ c.append(el('h2',r.code+'　'+r.name),el('span',(r.board==='L'?'上市':'上柜')+' · '+r.industry,'tag'),el('p','同板同业分位 · 0–100'));
+ const t=el('div');t.id='ranks';for(const k of ['yoy','gross','op','net','eps','debt','pe']){let v=r[k+'_pct'];const w=el('div');line(w,names[k]+' '+fmt(r[k],k),v==null?'—':'P'+v.toFixed(1)+' · '+(r[k+'_n']||0)+'家');bar(w,v||0,k==='debt'||k==='pe');t.append(w)}c.append(t,el('hr'));
+ c.append(el('small','营收 '+(r.month||'—')+' · 损益 '+(r.period||'—')+' · EPS '+(r.eps_period||'—')+' · 负债 '+(r.bs_period||'—')),el('p','收盘 '+fmt(r.price,'price')+' · '+(r.price_date||'—')),el('small','本益比日期 '+(r.pe_date||'—')));
+ c.append(el('p','营收原表数值 · 去年同月 → 本月'),el('small',[r.revenue_base,r.revenue_current].map(x=>x==null?'—':f(x)).join(' → ')));
+ for(const msg of r.notes)c.append(el('p',msg,'note'));
+ c.append(el('p',r.missing.length?'缺失或不适用　'+r.missing.map(k=>names[k]).join('、'):'表中八项均有值。仍需验证长期趋势和预期差。','note'));
+ c.append(el('small','下一步　核对原财报、历史趋势和预期，再查同业和题材。未知关注度不等于低关注。'))
+}
+function draw(){
+ let chosen=items.slice(page*size,page*size+size);
+ if(!chosen.includes(current))current=chosen[0];
+ $('count').textContent='符合 '+f(items.length)+' / '+f(all);
+ $('page').textContent=(items.length?page+1:0)+' / '+Math.ceil(items.length/size);
+ $('prev').disabled=!page;$('next').disabled=(page+1)*size>=items.length;
+ const h=el('tr');for(const k of fields){let b=el('button',names[k]+(k===key?(asc?' ↑':' ↓'):''));b.onclick=()=>{asc=k===key?!asc:['code','industry'].includes(k);key=k;apply()};const cell=el('th');cell.append(b);h.append(cell)}$('labels').replaceChildren(h);
+ $('body').replaceChildren();
+ for(const r of chosen){const tr=el('tr');if(r===current)tr.className='sel';const td=el('td');td.append(el('small',r.board==='L'?'上市':'上柜'),el('button',r.code+' '+r.name));tr.append(td);
+ for(const k of fields.slice(1))tr.append(el('td',fmt(r[k],k),r[k]==null?'na':r[k]<0?'minus':''));
+ tr.onclick=()=>{current=r;for(const s of $('body').children)s.className='';tr.className='sel';focus(r);if(window.innerWidth<=700)$('focus').scrollIntoView({block:'nearest'})};$('body').append(tr)}
+ $('scroll').scrollTop=0;focus(current)
+}
+function apply(){
+ const q=$('search').value.trim().toLowerCase(),s=$('sector').value,b=$('board').value,k=$('quality').value;
+ items=rows.filter(r=>(!b||b===r.board)&&(!s||s===r.industry)&&[r.code,r.name,r.industry].join(' ').toLowerCase().includes(q)&&(!k||(k==='full'?!r.missing.length:k==='partial'?r.missing.length:k==='nope'?r.pe===null:k==='flag'?r.notes.length:r.net!=null&&r.net<0)));
+ items.sort((a,b)=>{let x=a[key],y=b[key];if(x==null||y==null)return Number(x==null)-Number(y==null);return (asc?1:-1)*(typeof x==='number'?x-y:x.localeCompare(y,'zh'))||a.code.localeCompare(b.code)});
+ page=0;current=null;draw()
+}
+const inputs=['search','board','sector','quality'];for(let k of inputs)$(k).oninput=apply;
+$('clear').onclick=()=>{for(let k of inputs)$(k).value='';key='code';asc=true;apply()};$('prev').onclick=()=>{page--;draw()};$('next').onclick=()=>{page++;draw()};apply()
+}
+</script></body></html>

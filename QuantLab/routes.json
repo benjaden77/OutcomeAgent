@@ -1,0 +1,122 @@
+[
+  {
+    "id": "HF01",
+    "mode": "hf",
+    "name": "五档压力与短时方向",
+    "keys": "hf_spread_bp hf_imbalance_l1 hf_imbalance_l5 hf_ofi_l1_norm hf_ofi_l5_norm hf_mid_velocity hf_mid_accel hf_mid_ret_8 hf_trade_imb_8 hf_flow_pca_share hf_depth_l1",
+    "models": "B01 B02 B04 B05 H01 H02 H03 H04 H05",
+    "label": "t 后第 h 帧中价相对 t 的变动按死区分下、平、上",
+    "control": "只用盘口量差，与新增净流、成交、多维结构逐组比较",
+    "metrics": "优先对数损失与校准，同时报告平衡准确率、覆盖与延迟",
+    "stop": "盘口跨交易段，或扣除不可达到的事件后方向优势消失",
+    "label_code": "labels:hf"
+  },
+  {
+    "id": "HF02",
+    "mode": "hf",
+    "name": "挂单等待与成交概率",
+    "keys": "hf_spread_bp hf_depth_l1 hf_bid_depth_5 hf_ask_depth_5 hf_ofi_l1_norm hf_trade_speed hf_trade_net_speed hf_imbalance_l1",
+    "models": "H08 H09 H10 H07 H06",
+    "label": "每笔委托进入后的首次和完全成交时间及撤单类型，分别保留删失",
+    "control": "额外需要委托 ID、确认时间、方向、前方排队量、撤单、部分成交和到期记录",
+    "metrics": "各期限成交概率、生存曲线、时间 Brier 和可靠性",
+    "stop": "缺订单生命周期只输出缺口，禁止用触价推断已成交",
+    "label_code": "spec"
+  },
+  {
+    "id": "HF03",
+    "mode": "hf",
+    "name": "成交后逆向选择",
+    "keys": "hf_weighted_mid_gap hf_imbalance_speed hf_trade_imb_8 hf_ofi_l5_norm hf_realized_vol_32 hf_pressure_agreement hf_spread_bp hf_imbalance_l1 hf_ofi_l1_norm",
+    "models": "H11 H08 H09",
+    "label": "实际成交 u 后 h 帧或 h 秒的有符号价格变化，统一折成 bp",
+    "control": "另需成交回报、到账顺序、费用和订单方向，按是否成交分开建模",
+    "metrics": "分侧条件均值、下分位、成交概率联合误差",
+    "stop": "缺真实成交或经过独立校验的撮合证据时不判断经济价值",
+    "label_code": "spec"
+  },
+  {
+    "id": "HF04",
+    "mode": "hf",
+    "name": "开盘集合竞价研究",
+    "keys": "",
+    "models": "B02 B04 B05 H04 H06 H07",
+    "label": "盘前某固定截点到首撮价格相对当时参考价的变化，未开盘单列",
+    "control": "先查试撮轨迹、未匹配量、规则和正式开盘消息。B02 对应 LH12，B04 对应 LH13 条件价格。LH14 仅指市场总量，自己的获配须另核。H06、H07 只作机制研究。",
+    "metrics": "首撮覆盖、价格误差、按交易日的方向概率校准",
+    "stop": "禁止复用连续竞价五档计算器，禁止以首撮后数据补盘前状态",
+    "label_code": "spec"
+  },
+  {
+    "id": "MF01",
+    "mode": "mf",
+    "name": "多尺度相对强弱",
+    "keys": "mf_return_1 mf_return_5 mf_mom_20 mf_acceleration mf_fit_speed_7 mf_vol_20 mf_volume_z mf_vwap_gap mf_relative_5 mf_residual mf_range mf_drawdown_20 mf_relative_20",
+    "models": "B01 B03 B04 B05 M01 M02 M03 M06",
+    "label": "t+1 收盘至 t+1+h 收盘的个股简单收益减基准同期简单收益",
+    "control": "先保留价格与波动，再加量价、市场与截面分位。按行业、规模和时段分层",
+    "metrics": "截面 Rank IC 及区间、分期符号、MAE、基准误差",
+    "stop": "同期样本过少、口径错配或新增组没有稳定增量时回退",
+    "label_code": "labels:mf"
+  },
+  {
+    "id": "MF02",
+    "mode": "mf",
+    "name": "低关注与高兑现",
+    "keys": "ctx_sales_yoy ctx_gross_margin ctx_op_margin ctx_cash_margin ctx_forward_yield ctx_theme_breadth ctx_attention ctx_attention_change ctx_diffusion ctx_sentiment ctx_theme_attention mf_relative_20 xs_volume_z ctx_roa",
+    "models": "B03 B04 M03 M04 M10",
+    "label": "LM40 为目标公司与事前匹配组的同窗简单收益差。现有 LM01 只能单列为价格对照，不能直接验收本方案。",
+    "control": "同业、规模、流动性、业绩预期差匹配，先固定基本面与题材强度，再比较关注度",
+    "metrics": "匹配覆盖、对照差、分期 Rank IC、移除关注度后的变化",
+    "stop": "渠道中断不能视作无人关注，匹配不足保留未知",
+    "label_code": "spec"
+  },
+  {
+    "id": "MF03",
+    "mode": "mf",
+    "name": "财报意外与已有共识",
+    "keys": "ctx_eps_surprise ctx_forward_pe ctx_event_age ctx_diffusion ctx_attention_change ctx_sentiment mf_relative_5 mf_gap mf_volume_z",
+    "models": "M09 M10 M05 B03",
+    "label": "公告后首个可执行时点起的多期限异常收益，公告前与公告后反应分列",
+    "control": "另需事件 ID、首次公开、接收时点、原始共识版本与交易日历。以事件为组",
+    "metrics": "对照累计异常收益、分组校准、延迟敏感性",
+    "stop": "缺事前共识或无法确定首个可交易窗口时停在资料核查",
+    "label_code": "spec"
+  },
+  {
+    "id": "MF04",
+    "mode": "mf",
+    "name": "价格与成交量的多维拐点",
+    "keys": "mf_fit_speed_7 mf_fit_accel_7 mf_buy_speed mf_sell_speed mf_flow_change mf_rotation mf_pc1_share mf_effective_dim mf_joint_shock mf_sign_entropy mf_low_freq_share",
+    "models": "B03 B04 B05 M15 M16 M12",
+    "label": "下一期开始持有 h 期的基准超额收益",
+    "control": "一维价格、二维量价、三维主动流、谱结构进行嵌套消融，并对比相同可用行",
+    "metrics": "MAE、Rank IC、特征覆盖、正则敏感性",
+    "stop": "缺方向标记时三维项停用，绝不把涨跌符号当主动成交方向",
+    "label_code": "labels:mf"
+  },
+  {
+    "id": "MF05",
+    "mode": "mf",
+    "name": "风险、跳跃与市场状态",
+    "keys": "mf_rv_20 mf_bv_20 mf_parkinson_20 mf_down_share mf_left_tail_20 mf_vol_ratio mf_risk_ac1 mf_tracking_error",
+    "models": "M13 M14 M05",
+    "label": "未来 h 期平方对数收益之和或未来左尾分位，需独立标签头",
+    "control": "同一采样间隔比较历史均值、多尺度和状态模型",
+    "metrics": "方差 QLIKE、分位损失、区间覆盖及极端期误差",
+    "stop": "不把波动预测解释为方向概率",
+    "label_code": "spec"
+  },
+  {
+    "id": "MF06",
+    "mode": "mf",
+    "name": "市场中性与残差回归",
+    "keys": "mf_beta_20 mf_residual mf_market_corr mf_tracking_error mf_return_ac1 mf_vr_5 mf_deviation_20 mf_market_lead_corr",
+    "models": "M01 M07 M08 M11",
+    "label": "对冻结市场及行业暴露的未来累计残差",
+    "control": "冻结当时市场与行业暴露。M01 对应 LM21 的累计残差，M07 仅作均值回复机制对照。配对 LM22 另立研究，两腿需分别验证。",
+    "metrics": "半衰期、残余暴露、成本压力及跨行业稳定性",
+    "stop": "结构断点或残差不平稳时拒绝均值回归解释",
+    "label_code": "spec"
+  }
+]

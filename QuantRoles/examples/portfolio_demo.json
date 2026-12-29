@@ -1,0 +1,81 @@
+{
+  "case_id": "demo-study",
+  "review_id": "demo-period-1",
+  "as_of": "2025-03-31T19:00:00+08:00",
+  "mode": "offline_simulation",
+  "external_flows": false,
+  "portfolio": {
+    "name": "虚构组合",
+    "currency": "TWD",
+    "basis": "total_return",
+    "start": "2025-03-01T00:00:00+08:00",
+    "end": "2025-03-31T18:00:00+08:00",
+    "opening": 100000,
+    "closing": 98800
+  },
+  "benchmark": {
+    "name": "虚构市场总回报指数",
+    "currency": "TWD",
+    "basis": "total_return",
+    "start": "2025-03-01T00:00:00+08:00",
+    "end": "2025-03-31T18:00:00+08:00",
+    "opening": 1000,
+    "closing": 1008
+  },
+  "decisions": [
+    {
+      "decision_id": "D01",
+      "instrument_id": "SYN-A",
+      "decision_at": "2025-03-07T10:00:00+08:00",
+      "plan": null,
+      "realized_pnl": -200,
+      "unrealized_change": -70,
+      "extra_costs": 30,
+      "observed": "缺少事前预期，无法比较。期末仍有模拟库存。",
+      "action": "仅部分退出，缺少原规则。",
+      "loss_reason": "无法核实",
+      "process_violation": null,
+      "prevention": "跟踪前必须保存带时间的原始论据。"
+    },
+    {
+      "decision_id": "D02",
+      "instrument_id": "SYN-B",
+      "decision_at": "2025-03-10T09:16:00+08:00",
+      "plan": {
+        "captured_at": "2025-03-10T08:58:00+08:00",
+        "why": "模拟需求回升，预计会在下一次月报得到确认。",
+        "holding_period": "至本次披露后的模拟复核日",
+        "catalyst": "本周虚构企业月报",
+        "invalidation": "订单下滑将推翻原判断。"
+      },
+      "realized_pnl": -1280,
+      "unrealized_change": 0,
+      "extra_costs": 120,
+      "observed": "月报订单下滑，与预期相反。",
+      "action": "记录失效时间并按既有模拟规则退出。",
+      "loss_reason": "需求增长假设失效，仍待独立核查。",
+      "process_violation": false,
+      "prevention": "加入订单交叉检查，并用未见数据重新评估。"
+    },
+    {
+      "decision_id": "D03",
+      "instrument_id": "SYN-C",
+      "decision_at": "2025-03-17T09:28:00+08:00",
+      "plan": {
+        "captured_at": "2025-03-17T09:02:00+08:00",
+        "why": "模拟题材由少量独立来源扩散。",
+        "holding_period": "一个模拟交易日",
+        "catalyst": "当日虚构产品展示",
+        "invalidation": "若来源全部为重复转述，按原规则停止模拟跟踪。"
+      },
+      "realized_pnl": 550,
+      "unrealized_change": 0,
+      "extra_costs": 50,
+      "observed": "证实消息同源重复，价格随后仍上涨。",
+      "action": "未及时执行已记录的退出条件。",
+      "loss_reason": null,
+      "process_violation": true,
+      "prevention": "跟踪独立来源数，并复核失效触发到处理的时差。"
+    }
+  ]
+}

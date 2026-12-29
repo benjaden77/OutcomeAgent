@@ -1,0 +1,27 @@
+# Local environments and test output
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+.DS_Store
+
+# Local settings, credentials and research outputs
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.sqlite
+*.sqlite3
+*.db
+*.parquet
+/.codex/
+/.outcome-quant/
+/.outcome-control/
+/data/
+/reports/
+/runs/
+/outcome-backup.*/

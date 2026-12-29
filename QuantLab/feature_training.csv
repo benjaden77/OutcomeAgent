@@ -1,0 +1,185 @@
+﻿key,mode,group,meaning,core,extra
+hf_elapsed_s,hf,采样,相邻快照相隔多久，可标出停顿或不规则抽样。,LH03 LH26,LH04 LH24
+hf_snapshot_rate_8,hf,采样,过去八次更新的每秒观察频率。,LH04 LH06 LH26,LH21
+hf_interval_cv_8,hf,采样,报价采样节奏的不均匀程度。,,LH04 LH26
+hf_spread_bp,hf,报价,立即跨过双边报价的相对价差。,LH01 LH02 LH03 LH04 LH05 LH06 LH07 LH08 LH10 LH21 LH22 LH24 LH25 LH26 LH27 LH28 LH29 LH30 LH32 LH33 LH34,
+hf_spread_change,hf,报价,价差在扩张还是收缩。,LH08,
+hf_spread_z,hf,报价,当前价差相对先前常态有多异常。,LH08 LH10,
+hf_weighted_mid_gap,hf,报价,以对侧最优挂量加权后的报价重心相对中价的偏离。,LH29 LH32,LH01 LH03 LH30
+hf_depth_l1,hf,五档形状,最优双边合计挂量。,LH01 LH02 LH03 LH04 LH08 LH21 LH24 LH27 LH29,
+hf_bid_depth_5,hf,五档形状,五档内可见买方承接量。,LH09 LH10 LH22 LH23 LH28,LH34
+hf_ask_depth_5,hf,五档形状,五档内可见卖方供应量。,LH09 LH10 LH22 LH23 LH28,LH34
+hf_imbalance_l1,hf,五档形状,前 1 档累计队列不平衡，正值表示该深度买方挂量较多。,LH01 LH03 LH05 LH21 LH24 LH25 LH29 LH30 LH31 LH32 LH33 LH34,LH04
+hf_imbalance_l2,hf,五档形状,前 2 档累计队列不平衡，正值表示该深度买方挂量较多。,,LH01
+hf_imbalance_l3,hf,五档形状,前 3 档累计队列不平衡，正值表示该深度买方挂量较多。,,LH01
+hf_imbalance_l4,hf,五档形状,前 4 档累计队列不平衡，正值表示该深度买方挂量较多。,,LH01
+hf_imbalance_l5,hf,五档形状,前 5 档累计队列不平衡，正值表示该深度买方挂量较多。,LH09 LH23,LH01
+hf_imbalance_weighted,hf,五档形状,按档位倒数衰减的买卖压力，近档占比更高。,,LH01 LH22 LH28
+hf_near_far_imb_gap,hf,五档形状,第一档与后四档的压力差，正值表示买方相对优势更集中在第一档。,,LH09 LH10 LH32
+hf_top_depth_share,hf,五档形状,双边五档中有多少数量位于最优档。,LH09,LH08
+hf_imbalance_slope,hf,五档形状,五个单档压力对档位的最小二乘斜率，正值表示越往外层买方相对越强。,,LH09
+hf_bid_touch_share,hf,五档形状,买方最优档数量占该侧五档的比例。,,LH08 LH09 LH29
+hf_bid_hhi,hf,五档形状,买方挂量集中度，接近 1 时单档占优。,,LH09
+hf_bid_centroid,hf,五档形状,买方按量加权的平均档位，越大表示挂量越靠后。,,LH09 LH27
+hf_bid_width,hf,五档形状,买方五档价格跨度，反映覆盖的价格区间。,,LH07
+hf_bid_max_gap,hf,五档形状,买方相邻两档最大空隙，提示潜在跳价区间。,,LH07
+hf_bid_vwap_gap,hf,五档形状,买方全五档量加权价格离最优报价的距离。,,LH27 LH28
+hf_walk_sell,hf,静态成本,主动卖出穿透买盘的静态成本，含半边价差。,LH27,LH28 LH29
+hf_ask_touch_share,hf,五档形状,卖方最优档数量占该侧五档的比例。,,LH08 LH09 LH29
+hf_ask_hhi,hf,五档形状,卖方挂量集中度，接近 1 时单档占优。,,LH09
+hf_ask_centroid,hf,五档形状,卖方按量加权的平均档位，越大表示挂量越靠后。,,LH09 LH27
+hf_ask_width,hf,五档形状,卖方五档价格跨度，反映覆盖的价格区间。,,LH07
+hf_ask_max_gap,hf,五档形状,卖方相邻两档最大空隙，提示潜在跳价区间。,,LH07
+hf_ask_vwap_gap,hf,五档形状,卖方全五档量加权价格离最优报价的距离。,,LH27 LH28
+hf_walk_buy,hf,静态成本,主动买入穿透卖盘的静态成本，含半边价差。,LH27,LH28 LH29
+hf_mid_velocity,hf,因果差分,中价对数收益的每秒变化率。,LH31,LH05
+hf_mid_accel,hf,因果差分,相邻两个区间平均速度之差除以区间中点时间差，正值也可能只是跌速放缓。,,LH05 LH07 LH31 LH33
+hf_mid_speed_8,hf,因果差分,过去八个间隔的时间加权方向速度。,,LH02 LH32 LH34
+hf_spread_speed,hf,因果差分,每秒价差扩张量。,,LH08 LH10
+hf_imbalance_speed,hf,因果差分,五档相对买压的每秒净变化。,,LH03 LH25 LH31
+hf_bid_depth_speed,hf,因果差分,可见买方五档总挂量的增减速度。,,LH08 LH10 LH24
+hf_ask_depth_speed,hf,因果差分,可见卖方五档总挂量的增减速度。,,LH08 LH10 LH24
+hf_bid_queue_speed,hf,因果差分,最优买价不变时该档挂量的净变化速度。,,LH03 LH21 LH23 LH25 LH26
+hf_ask_queue_speed,hf,因果差分,最优卖价不变时该档挂量的净变化速度。,,LH03 LH21 LH23 LH25 LH26
+hf_mid_ret_1,hf,价格路径,中价最近 1 个间隔的累计对数收益。,,LH01
+hf_mid_ret_8,hf,价格路径,中价最近 8 个间隔的累计对数收益。,,LH02 LH06
+hf_mid_ret_32,hf,价格路径,中价最近 32 个间隔的累计对数收益。,,LH05 LH06
+hf_realized_vol_8,hf,价格路径,最近 8 个间隔累积的波动幅度，未年化。,LH05 LH06 LH07 LH25 LH33 LH34,LH04
+hf_realized_vol_32,hf,价格路径,最近 32 个间隔累积的波动幅度，未年化。,LH06 LH28,LH07
+hf_downside_share,hf,价格路径,下跌贡献的波动比例。,,LH05 LH06 LH33
+hf_path_efficiency,hf,价格路径,方向效率，接近正负一表示相应方向的单边路径。,,LH05 LH33
+hf_mid_change_share,hf,价格路径,中价在多少比例的快照间发生变化。,LH04 LH07,LH03 LH06 LH33
+hf_return_acf,hf,价格路径,过去的相邻中价收益是否同向，负值表示短期反转倾向。,,LH06
+hf_ofi_l1,hf,多档订单流,第 1 档的单次净流量代理，买侧增强或卖侧削弱取正。,,LH02
+hf_ofi_l2,hf,多档订单流,第 2 档的单次净流量代理，买侧增强或卖侧削弱取正。,,LH02
+hf_ofi_l3,hf,多档订单流,第 3 档的单次净流量代理，买侧增强或卖侧削弱取正。,,LH02
+hf_ofi_l4,hf,多档订单流,第 4 档的单次净流量代理，买侧增强或卖侧削弱取正。,,LH02
+hf_ofi_l5,hf,多档订单流,第 5 档的单次净流量代理，买侧增强或卖侧削弱取正。,,LH02
+hf_ofi_l1_norm,hf,多档订单流,用两帧平均顶档量归一的净流量。,LH01 LH02 LH21 LH25 LH30 LH32,
+hf_ofi_l5_norm,hf,多档订单流,全部五档净流量代理相对于平均挂量的大小。,LH02 LH05 LH11 LH31 LH33,LH01
+hf_ofi_l1_sum_8,hf,多档订单流,八次观测的顶档累计净流量。,,LH01
+hf_ofi_l5_sum_8,hf,多档订单流,八次观测的五档累计净流量。,,LH02 LH22 LH34
+hf_ofi_persistence,hf,多档订单流,净流方向持续性，接近零表示双向抵消。,,LH02 LH24 LH31
+hf_ofi_near_far,hf,多档订单流,顶档净变化与外四档平均净变化的同步程度。,,LH10
+hf_flow_pca_share,hf,多维协方差,五档归一化流量变化有多少可由单一主轴描述，不表达涨跌符号。,,LH06
+hf_flow_effective_dim,hf,多维协方差,参与率维数，越接近五，变化越分散于多个正交方向。,,LH06
+hf_trade_net,hf,主动成交,主动买入与主动卖出的数量差。,,LH11
+hf_trade_imb,hf,主动成交,本区间主动交易方向偏好。,LH11,LH24 LH26
+hf_trade_imb_8,hf,主动成交,按成交量加权的近期方向偏好。,LH11 LH23 LH30 LH31 LH34,LH21 LH32
+hf_trade_speed,hf,主动成交,总成交量的每秒强度。,LH11 LH22 LH24 LH26 LH28,LH04 LH10 LH21 LH23
+hf_trade_net_speed,hf,主动成交,主动买卖净量的每秒强度。,,LH11 LH23 LH25 LH33
+hf_trade_net_accel,hf,主动成交,主动净买入速度在两个区间中点之间的变化率。,,LH07 LH11 LH26
+hf_trade_buy_load,hf,主动成交,主动买量相对前一帧卖一可见量的压力。,,LH11 LH22 LH27 LH31
+hf_trade_sell_load,hf,主动成交,主动卖量相对前一帧买一可见量的压力。,,LH11 LH22 LH27 LH31
+hf_trade_coverage,hf,主动成交,过去区间内有主动成交记录的比例。,,LH11 LH22 LH23 LH28 LH34
+hf_ofi_return_corr,hf,价量耦合,净流与同期中价变化的联动程度。,,LH25 LH30 LH32
+hf_lag_ofi_return_corr,hf,价量耦合,历史上净流领先一帧时与后续价格变化的相关性。,,LH02 LH30
+hf_trade_return_corr,hf,价量耦合,主动净成交与同期中价变化的一致程度。,,LH30 LH32
+hf_trade_ofi_corr,hf,价量耦合,主动净成交与盘口净变化的一致程度。,,LH11 LH30
+hf_pressure_agreement,hf,价量耦合,正值为可见压力与主动成交同向，负值为背离。,,LH05 LH11 LH30 LH31 LH34
+mf_return_1,mf,价格运动,最近一期对数价格速度，正值仅说明已上涨,,LM10
+mf_return_5,mf,价格运动,短窗口累计方向，反映延续或反转的待验信号,LM02,
+mf_mom_20,mf,价格运动,中窗口累计动量，用于与短期方向对照,LM02,
+mf_acceleration,mf,价格运动,本期涨速相对上期的变化，负值也可能仍在上涨,LM10,
+mf_jerk,mf,价格运动,加速度改变的快慢，描述局部拐点,,LM10
+mf_fit_speed_7,mf,价格运动,尾端平滑速度，比单期差分更重视连续走势,LM10 LM11,
+mf_fit_accel_7,mf,价格运动,尾端平滑加速度，观察涨跌是否在加速,LM10,
+mf_trend_20,mf,价格运动,中期线性趋势的方向及斜率,LM09,LM22
+mf_trend_r2_20,mf,价格运动,价格路径接近直线的程度，不区分涨跌,LM09,LM15
+mf_efficiency_10,mf,价格运动,净位移相对总路程，越低说明往返越多,LM09,LM23
+mf_ema_spread,mf,价格运动,快慢均线的相对分离程度,,LM09
+mf_deviation_20,mf,价格运动,当前价格偏离前窗口中心的幅度,LM10 LM22,
+mf_gain_share_14,mf,价格运动,正向位移占全部涨跌路程的比例,LM09 LM11 LM23,LM15
+mf_drawdown_20,mf,价格运动,从近期最高收盘回落的幅度,LM12 LM13 LM15,
+mf_peak_age_20,mf,价格运动,距离上次收盘高点已有多久,LM13 LM15,
+mf_gap,mf,区间与形态,开盘或相邻两根间的跳空,LM02,
+mf_body,mf,区间与形态,本期内的净变动方向,,LM02
+mf_range,mf,区间与形态,期内最高与最低价的相对跨度,,LM12 LM13
+mf_close_location,mf,区间与形态,收盘靠近高端为正、低端为负,LM11,LM14
+mf_wick_imbalance,mf,区间与形态,上下影线相对长度之差，正值上影更长,,LM10
+mf_channel_position,mf,区间与形态,对前通道位置，大于 1 为上破，小于 0 为下破,LM10,LM14 LM15
+mf_true_range_14,mf,区间与形态,含跳空的平均真实波幅相对当前价,LM12 LM13 LM14,
+mf_range_z,mf,区间与形态,本期振幅相对过去是否异常扩大,,LM12 LM18
+mf_vol_20,mf,波动与尾部,剔除均值后的每期历史波动,LM01 LM02 LM07 LM14 LM19,LM22
+mf_rv_20,mf,波动与尾部,历史累计平方变动，包含趋势及跳跃,LM16 LM17 LM18,
+mf_vol_ratio,mf,波动与尾部,近期波动相对较长窗口的扩张倍数,LM08 LM13 LM14 LM16 LM38,LM03 LM17 LM19
+mf_down_share,mf,波动与尾部,向下变动对总平方变动的贡献,LM12 LM15 LM17 LM20,
+mf_largest_move_share,mf,波动与尾部,单次最大冲击占平方变动的比重,LM18,LM13 LM20
+mf_bv_20,mf,波动与尾部,相邻绝对收益乘积估计的连续波动分量,LM18,LM16
+mf_parkinson_20,mf,波动与尾部,由高低极差提取的每期波动,,LM16
+mf_rogers_satchell_20,mf,波动与尾部,兼顾漂移的期内高低开收波动估计,,LM16
+mf_left_tail_20,mf,波动与尾部,样本内最差一成收益的平均值,LM12 LM17 LM19 LM20,
+mf_skew_20,mf,波动与尾部,收益分布左右尾不对称程度,LM17,LM13 LM19 LM20
+mf_shock_z,mf,波动与尾部,本期相对前期波动尺度的收益冲击,LM18,LM14 LM20
+mf_volume_speed,mf,成交量与流动性,每期成交量的对数变化速度,,LM11 LM24
+mf_volume_accel,mf,成交量与流动性,量能增长是否加速,,LM10 LM24
+mf_volume_z,mf,成交量与流动性,本期量能相对前窗口的异常程度,LM01 LM24,LM38
+mf_relative_volume,mf,成交量与流动性,本期成交量相对前期均量的倍数,LM11 LM24,LM03
+mf_volume_hhi,mf,成交量与流动性,成交量在时间上的集中程度,,LM18 LM24
+mf_volume_cv,mf,成交量与流动性,短期成交量的相对不稳定程度,LM24,
+mf_value_log,mf,成交量与流动性,成交金额规模，衡量潜在容量,LM03 LM24,
+mf_vwap_gap,mf,成交量与流动性,收盘相对本期成交量加权均价的偏离,,LM02 LM24
+mf_vwap_gap_20,mf,成交量与流动性,收盘相对过去二十期成交重心的距离,,LM22
+mf_illiquidity_20,mf,成交量与流动性,每单位成交额对应的绝对价格变化,LM03 LM20,LM01 LM07 LM13 LM19 LM24
+mf_signed_share_20,mf,成交量与流动性,上涨期量减下跌期量占比,,LM23
+mf_return_volume_corr,mf,成交量与流动性,收益与量变的线性同步程度,,LM02
+mf_risk_volume_corr,mf,成交量与流动性,大幅价格变动与放量的共现程度,,LM16 LM17 LM24
+mf_buy_speed,mf,主动成交与价量耦合,主动买量的变化速度,,LM11
+mf_buy_accel,mf,主动成交与价量耦合,主动买量变化是否在加速,,LM11
+mf_sell_speed,mf,主动成交与价量耦合,主动卖量的变化速度,,LM12 LM17
+mf_sell_accel,mf,主动成交与价量耦合,主动卖量变化是否在加速,,LM12
+mf_flow_imbalance,mf,主动成交与价量耦合,主动买卖成交量不平衡，正值为主买占优,,LM01
+mf_flow_change,mf,主动成交与价量耦合,主动方向相对上一期的增减,,LM10
+mf_flow_5,mf,主动成交与价量耦合,按成交量聚合的主动方向,LM14,LM11
+mf_flow_z,mf,主动成交与价量耦合,主买减主卖的净流量冲击,,LM14 LM17
+mf_flow_return_corr,mf,主动成交与价量耦合,成交方向与价格方向同步程度,,LM01 LM23
+mf_flow_lead_corr,mf,主动成交与价量耦合,前期买卖压力与随后一期收益的历史关系,,LM12
+mf_flow_impact,mf,主动成交与价量耦合,净主动量每增加一单位对应的同期收益回归斜率,,LM03
+mf_flow_alignment,mf,主动成交与价量耦合,价涨与净买、价跌与净卖同向时为正,,LM11 LM14
+mf_rotation,mf,多维结构与时间依赖,收益与量变二维向量的有向面积，正值为逆时针,,LM10
+mf_pc1_share,mf,多维结构与时间依赖,收益、量变、主动方向共同第一主轴的方差占比,,LM18
+mf_effective_dim,mf,多维结构与时间依赖,三维相关矩阵的参与率，接近 1 时共线更强,,LM16 LM18
+mf_joint_shock,mf,多维结构与时间依赖,当前三维价量与主买状态相对过去协方差的异常距离,,LM10 LM18
+mf_return_ac1,mf,多维结构与时间依赖,收益延续或交替的历史线性相关,,LM08 LM09 LM21 LM23
+mf_risk_ac1,mf,多维结构与时间依赖,大幅波动是否倾向聚集,LM15 LM16,LM17
+mf_vr_5,mf,多维结构与时间依赖,跨尺度方差相对单期缩放，描述延续或反转结构,,LM09 LM15
+mf_sign_entropy,mf,多维结构与时间依赖,涨跌平三类出现频率的均匀程度,,LM09 LM15 LM23
+mf_low_freq_share,mf,多维结构与时间依赖,收益中 10 与 20 期慢变成分的相对能量,,LM09
+mf_relative_5,mf,市场相对强弱,本股五期相对市场强弱,LM01 LM03 LM08 LM19 LM23 LM38,LM21 LM39
+mf_relative_20,mf,市场相对强弱,本股二十期相对市场强弱,LM01 LM04 LM07 LM08 LM23 LM44,LM38
+mf_market_corr,mf,市场相对强弱,个股与市场同期涨跌的同步程度,LM21,LM02 LM22
+mf_beta_20,mf,市场相对强弱,近期个股对基准收益的回归敏感度,LM01 LM04 LM21 LM22 LM44,LM39
+mf_tracking_error,mf,市场相对强弱,相对基准收益的分散程度,LM03 LM08 LM19 LM20 LM22,LM21
+mf_info_ratio,mf,市场相对强弱,单位跟踪风险对应的历史平均相对收益,LM23,LM08
+mf_residual,mf,市场相对强弱,按上期估计的市场回归，本期未解释的收益,LM04 LM07 LM21 LM22 LM44,LM01 LM08 LM19 LM20 LM39
+mf_market_lead_corr,mf,市场相对强弱,个股对上一期市场收益的滞后共变,LM21,LM02 LM08
+ctx_sales_yoy,mf,基本面与财报,同口径收入同比变化,LM31 LM32 LM34 LM35 LM37 LM40 LM43,LM04 LM06 LM07 LM33 LM44
+ctx_gross_margin,mf,基本面与财报,每单位收入贡献的毛利,LM31 LM32,LM04 LM34 LM35 LM37 LM40 LM43
+ctx_op_margin,mf,基本面与财报,营业利益相对收入的比例,LM31 LM32 LM34 LM35 LM37,LM36
+ctx_net_margin,mf,基本面与财报,净利相对收入的比例,LM33,LM34
+ctx_cash_margin,mf,基本面与财报,每单位收入对应的经营现金流,LM33 LM34,LM32
+ctx_accrual_proxy,mf,基本面与财报,利润超过经营现金流的幅度，以资产规模调整,LM33,LM34
+ctx_roa,mf,基本面与财报,同期资产产生净利的能力,LM04 LM07 LM33 LM40,LM01 LM06 LM31 LM32 LM34 LM35 LM37
+ctx_debt_assets,mf,基本面与财报,有息债务相对资产规模的压力,LM34,LM32 LM33
+ctx_fund_age,mf,基本面与财报,当前财务快照可用后经过的时间,LM31 LM32 LM35 LM37,LM33 LM34 LM44
+ctx_trailing_yield,mf,估值与预期差,过去每股盈余相对股价的收益率,,LM04 LM07 LM35 LM40
+ctx_trailing_pe,mf,估值与预期差,过去本益比，观察市场估值倍数,,LM06
+ctx_forward_yield,mf,估值与预期差,预期每股盈余相对股价的收益率,LM35,LM05 LM31 LM32 LM36 LM38
+ctx_forward_pe,mf,估值与预期差,预期本益比，观察市场估值倍数,,LM06
+ctx_eps_surprise,mf,估值与预期差,实际每股盈余相对于事前共识的偏差,LM36 LM39,
+ctx_attention,mf,题材、关注与传播,去重参与人数的对数规模,LM38 LM40 LM41 LM42 LM43,LM31 LM35 LM44
+ctx_attention_change,mf,题材、关注与传播,相邻窗口参与人数的相对变化,LM36 LM38 LM39 LM41,LM31 LM35 LM40 LM42
+ctx_diffusion,mf,题材、关注与传播,在可监测独立渠道中的传播广度,LM42,LM36 LM38 LM39 LM41 LM43
+ctx_story_density,mf,题材、关注与传播,每名参与者对应的去重消息数量,LM41 LM42,LM36
+ctx_sentiment,mf,题材、关注与传播,正负消息的数量差占已分类消息的份额,LM36 LM37 LM39 LM43 LM44,LM41 LM42
+ctx_theme_breadth,mf,题材、关注与传播,题材中获独立业务证据的公司占比,LM40 LM43,LM39 LM41
+ctx_event_age,mf,题材、关注与传播,自事件最早可核实曝光已经过的时间,LM36 LM39 LM41 LM42,LM37 LM43 LM44
+ctx_theme_attention,mf,题材、关注与传播,题材获证程度高而参与较少的交互假设,,LM40 LM41 LM42 LM43
+xs_return_1,mf,同步截面,单期涨跌在同期可见股票池中的位置，越大表示原值越高,,LM05
+xs_relative_5,mf,同步截面,近期相对强弱在同期可见股票池中的位置，越大表示原值越高,LM05 LM06,LM04
+xs_mom_20,mf,同步截面,中期动量在同期可见股票池中的位置，越大表示原值越高,LM05 LM06,LM07
+xs_vol_20,mf,同步截面,波动在同期可见股票池中的位置，越大表示原值越高,LM05,LM19 LM20
+xs_volume_z,mf,同步截面,异常放量在同期可见股票池中的位置，越大表示原值越高,LM05,LM06
+xs_illiquidity_20,mf,同步截面,非流动性在同期可见股票池中的位置，越大表示原值越高,LM06,LM03 LM40
+xs_residual,mf,同步截面,市场未解释的变动在同期可见股票池中的位置，越大表示原值越高,,LM04 LM05 LM06 LM21 LM44
+xs_drawdown_20,mf,同步截面,高点回撤值在同期可见股票池中的位置，越大表示原值越高,LM06,LM05 LM13

@@ -1,0 +1,6124 @@
+{
+  "scope": "仅供查阅的训练与验证设计。没有加载行情、拟合模型、优化参数或运行策略。所有配对与数值均待验证。",
+  "recipes": [
+    {
+      "id": "LH01",
+      "core": "hf_spread_bp hf_imbalance_l1 hf_depth_l1 hf_ofi_l1_norm",
+      "extra": "hf_weighted_mid_gap hf_imbalance_l2 hf_imbalance_l3 hf_imbalance_l4 hf_imbalance_l5 hf_imbalance_weighted hf_mid_ret_1 hf_ofi_l5_norm hf_ofi_l1_sum_8",
+      "external": "截至 t 已收齐的连续五档和帧序列，明确档数、跳动单位及到达时钟。H03 另需历史原始相对价量张量。",
+      "base": "B01 训练窗三类先验及仅一档量差的逻辑回归。",
+      "first": "B02",
+      "challengers": "B04 B05 H03 H04",
+      "fit": "股票帧 × 特征，三类 softmax 最小化交叉熵。H03 另用 T 帧 × 4K 个原始价量通道，H04 用因果特征序列。",
+      "score": "多类对数损失越低越好。相同 h、死区与可用帧，先按股日平均，再等权。",
+      "guard": "t+h 按帧计，不能自动换成秒。若终点已在决策前发生则排除，跨段窗口清除。",
+      "split": "HA",
+      "aux": "B01 M17 M18",
+      "aux_notes": "B01 训练期朴素基准，非候选预测器。 M17 用严格时间折外基模型分数组合，原始样本不能自拟合。 M18 仅用过去独立的概率与成熟结果作校准。",
+      "refs": "CAL",
+      "name": "终点中价涨平跌",
+      "group": "连续盘口",
+      "mode": "hf",
+      "unit": "股票 × 截点 × 连续段",
+      "task": "分类",
+      "routes": "HF01",
+      "usable": "已有标签与基线，完整验证流程待实现",
+      "features": "hf_spread_bp hf_imbalance_l1 hf_depth_l1 hf_ofi_l1_norm hf_weighted_mid_gap hf_imbalance_l2 hf_imbalance_l3 hf_imbalance_l4 hf_imbalance_l5 hf_imbalance_weighted hf_mid_ret_1 hf_ofi_l5_norm hf_ofi_l1_sum_8",
+      "model_ids": "B02 B04 B05 H03 H04 B01 M17 M18",
+      "first_name": "L2 多项逻辑回归",
+      "other_names": "B04 HistGradientBoosting、B05 ExtraTrees 极端随机树、H03 DeepLOB 式 CNN + LSTM、H04 因果 TCN",
+      "inputs": "立即跨过双边报价的相对价差。 前 1 档累计队列不平衡，正值表示该深度买方挂量较多。 最优双边合计挂量。 用两帧平均顶档量归一的净流量。 以对侧最优挂量加权后的报价重心相对中价的偏离。 前 2 档累计队列不平衡，正值表示该深度买方挂量较多。 前 3 档累计队列不平衡，正值表示该深度买方挂量较多。 前 4 档累计队列不平衡，正值表示该深度买方挂量较多。 前 5 档累计队列不平衡，正值表示该深度买方挂量较多。 按档位倒数衰减的买卖压力，近档占比更高。 中价最近 1 个间隔的累计对数收益。 全部五档净流量代理相对于平均挂量的大小。 八次观测的顶档累计净流量。",
+      "model_names": "L2 多项逻辑回归 HistGradientBoosting ExtraTrees 极端随机树 DeepLOB 式 CNN + LSTM 因果 TCN 训练期先验或均值 时间折外 Stacking 温度缩放 / 保序回归校准"
+    },
+    {
+      "id": "LH02",
+      "core": "hf_spread_bp hf_ofi_l1_norm hf_ofi_l5_norm hf_depth_l1",
+      "extra": "hf_ofi_l1 hf_ofi_l2 hf_ofi_l3 hf_ofi_l4 hf_ofi_l5 hf_ofi_l5_sum_8 hf_ofi_persistence hf_mid_speed_8 hf_mid_ret_8 hf_lag_ofi_return_corr",
+      "external": "带源时刻及接收时刻的报价流。预定 τ、最大陈旧时间与消息完整标记。",
+      "base": "零收益及训练窗内同时段收益中位数。",
+      "first": "H01",
+      "challengers": "H02 H04",
+      "fit": "每个时点一行，用历史净流与深度做岭回归，最小化平方误差。序列比较用 T 帧 × K 档归一净流输出各 τ 回报。",
+      "score": "RMSE 越低越好。按同 τ 的可比股日等权汇总均方误差后开方，单位 bp。",
+      "guard": "取不晚于终点的有效中价，不能用之后首笔。历史领先相关的第二端也须已知。多期限共用样本时按最长端清理。",
+      "split": "HA",
+      "aux": "",
+      "aux_notes": "",
+      "refs": "TIME",
+      "name": "固定时长中价收益",
+      "group": "连续盘口",
+      "mode": "hf",
+      "unit": "股票 × 截点 × 连续段",
+      "task": "回归",
+      "routes": "HF01",
+      "usable": "研究设计，需适配标签和训练流程",
+      "features": "hf_spread_bp hf_ofi_l1_norm hf_ofi_l5_norm hf_depth_l1 hf_ofi_l1 hf_ofi_l2 hf_ofi_l3 hf_ofi_l4 hf_ofi_l5 hf_ofi_l5_sum_8 hf_ofi_persistence hf_mid_speed_8 hf_mid_ret_8 hf_lag_ofi_return_corr",
+      "model_ids": "H01 H02 H04",
+      "first_name": "多档 OFI 正则回归",
+      "other_names": "H02 订单流 MLP、H04 因果 TCN",
+      "inputs": "立即跨过双边报价的相对价差。 用两帧平均顶档量归一的净流量。 全部五档净流量代理相对于平均挂量的大小。 最优双边合计挂量。 第 1 档的单次净流量代理，买侧增强或卖侧削弱取正。 第 2 档的单次净流量代理，买侧增强或卖侧削弱取正。 第 3 档的单次净流量代理，买侧增强或卖侧削弱取正。 第 4 档的单次净流量代理，买侧增强或卖侧削弱取正。 第 5 档的单次净流量代理，买侧增强或卖侧削弱取正。 八次观测的五档累计净流量。 净流方向持续性，接近零表示双向抵消。 过去八个间隔的时间加权方向速度。 中价最近 8 个间隔的累计对数收益。 历史上净流领先一帧时与后续价格变化的相关性。",
+      "model_names": "多档 OFI 正则回归 订单流 MLP 因果 TCN"
+    },
+    {
+      "id": "LH03",
+      "core": "hf_imbalance_l1 hf_spread_bp hf_depth_l1 hf_elapsed_s",
+      "extra": "hf_imbalance_speed hf_bid_queue_speed hf_ask_queue_speed hf_mid_change_share hf_weighted_mid_gap",
+      "external": "t 时可见报价序列与跳动精度。首次事件须有顺序证据，H07 另需队列增删和成交事件。",
+      "base": "训练窗中在 τ 内发生变价条件下的上行比例。",
+      "first": "B02",
+      "challengers": "H05 H07",
+      "fit": "发生变价的样本每帧一行，用二元逻辑头与交叉熵估计先涨概率。H05 接入带时间间隔的历史序列，按段重置。",
+      "score": "二元对数损失越低越好。只在 τ 内首变已知的共同样本按股日等权，另报变价覆盖。",
+      "guard": "完整观察且未变价时方向无定义。未来是否变价不能作输入，需无条件概率时另估 LH04。",
+      "split": "HA",
+      "aux": "M18",
+      "aux_notes": "M18 仅用过去独立的概率与成熟结果作校准。",
+      "refs": "CAL",
+      "name": "首次变价方向",
+      "group": "连续盘口",
+      "mode": "hf",
+      "unit": "股票 × 截点 × 连续段",
+      "task": "分类",
+      "routes": "HF01",
+      "usable": "研究设计，需适配标签和训练流程",
+      "features": "hf_imbalance_l1 hf_spread_bp hf_depth_l1 hf_elapsed_s hf_imbalance_speed hf_bid_queue_speed hf_ask_queue_speed hf_mid_change_share hf_weighted_mid_gap",
+      "model_ids": "B02 H05 H07 M18",
+      "first_name": "L2 多项逻辑回归",
+      "other_names": "H05 GRU / LSTM、H07 Queue-reactive 状态模型",
+      "inputs": "前 1 档累计队列不平衡，正值表示该深度买方挂量较多。 立即跨过双边报价的相对价差。 最优双边合计挂量。 相邻快照相隔多久，可标出停顿或不规则抽样。 五档相对买压的每秒净变化。 最优买价不变时该档挂量的净变化速度。 最优卖价不变时该档挂量的净变化速度。 中价在多少比例的快照间发生变化。 以对侧最优挂量加权后的报价重心相对中价的偏离。",
+      "model_names": "L2 多项逻辑回归 GRU / LSTM Queue-reactive 状态模型 温度缩放 / 保序回归校准"
+    },
+    {
+      "id": "LH04",
+      "core": "hf_snapshot_rate_8 hf_spread_bp hf_depth_l1 hf_mid_change_share",
+      "extra": "hf_interval_cv_8 hf_elapsed_s hf_imbalance_l1 hf_trade_speed hf_realized_vol_8",
+      "external": "观测起点、首变时刻、连续观测时长和截止原因。t 时只用已知的采样节奏。",
+      "base": "训练窗按时段估计 Kaplan–Meier 生存曲线。",
+      "first": "H08",
+      "challengers": "H07",
+      "fit": "每个起点展开为有风险的时间格，输入冻结于 t 的特征及格序号。离散风险头最大化事件与删失似然，逐格连乘得到生存率。",
+      "score": "删失加权积分 Brier 越低越好。在训练窗有随访支持的相同时间网格，股日等权。",
+      "guard": "最后可观察时刻不是实际变价。删失分布只用训练窗估计，检查条件独立与正支持，停牌中断另列。 删失依赖于输入时检查权重模型与可识别性。",
+      "split": "HA",
+      "aux": "",
+      "aux_notes": "",
+      "refs": "LCOMP THR1 FIL",
+      "name": "等待首次变价的时间",
+      "group": "连续盘口",
+      "mode": "hf",
+      "unit": "股票 × 截点 × 连续段",
+      "task": "生存",
+      "routes": "HF01",
+      "usable": "研究设计，需适配标签和训练流程",
+      "features": "hf_snapshot_rate_8 hf_spread_bp hf_depth_l1 hf_mid_change_share hf_interval_cv_8 hf_elapsed_s hf_imbalance_l1 hf_trade_speed hf_realized_vol_8",
+      "model_ids": "H08 H07",
+      "first_name": "Kaplan–Meier / Cox / 离散风险率",
+      "other_names": "H07 Queue-reactive 状态模型",
+      "inputs": "过去八次更新的每秒观察频率。 立即跨过双边报价的相对价差。 最优双边合计挂量。 中价在多少比例的快照间发生变化。 报价采样节奏的不均匀程度。 相邻快照相隔多久，可标出停顿或不规则抽样。 前 1 档累计队列不平衡，正值表示该深度买方挂量较多。 总成交量的每秒强度。 最近 8 个间隔累积的波动幅度，未年化。",
+      "model_names": "Kaplan–Meier / Cox / 离散风险率 Queue-reactive 状态模型"
+    },
+    {
+      "id": "LH05",
+      "core": "hf_spread_bp hf_imbalance_l1 hf_ofi_l5_norm hf_realized_vol_8",
+      "extra": "hf_downside_share hf_mid_velocity hf_mid_accel hf_mid_ret_32 hf_path_efficiency hf_pressure_agreement",
+      "external": "固定上下界、逐笔有序报价及断流记录。若界限随波动变化，冻结 t 时估计。",
+      "base": "训练窗按事件类型估计 Aalen–Johansen 累计发生率。",
+      "first": "H09",
+      "challengers": "H04",
+      "fit": "起点 × 有风险时间格，离散竞争风险头对上触、下触和继续存续做逐格交叉熵，累计求各侧先触概率。",
+      "score": "固定 τ 两侧累计发生的删失加权 Brier 取平均，越低越好。同界限、同随访支持域，股日等权。",
+      "guard": "同格双触且无先后证据须标未知。先触另一侧是竞争事件。未触界到期可确认为期限内未触，提前中断保留删失。",
+      "split": "HA",
+      "aux": "",
+      "aux_notes": "",
+      "refs": "LCOMP THR1 FIL",
+      "name": "上界与下界谁先触及",
+      "group": "连续盘口",
+      "mode": "hf",
+      "unit": "股票 × 截点 × 连续段",
+      "task": "竞争风险",
+      "routes": "HF01",
+      "usable": "研究设计，需适配标签和训练流程",
+      "features": "hf_spread_bp hf_imbalance_l1 hf_ofi_l5_norm hf_realized_vol_8 hf_downside_share hf_mid_velocity hf_mid_accel hf_mid_ret_32 hf_path_efficiency hf_pressure_agreement",
+      "model_ids": "H09 H04",
+      "first_name": "竞争风险模型",
+      "other_names": "H04 因果 TCN",
+      "inputs": "立即跨过双边报价的相对价差。 前 1 档累计队列不平衡，正值表示该深度买方挂量较多。 全部五档净流量代理相对于平均挂量的大小。 最近 8 个间隔累积的波动幅度，未年化。 下跌贡献的波动比例。 中价对数收益的每秒变化率。 相邻两个区间平均速度之差除以区间中点时间差，正值也可能只是跌速放缓。 中价最近 32 个间隔的累计对数收益。 方向效率，接近正负一表示相应方向的单边路径。 正值为可见压力与主动成交同向，负值为背离。",
+      "model_names": "竞争风险模型 因果 TCN"
+    },
+    {
+      "id": "LH06",
+      "core": "hf_realized_vol_8 hf_realized_vol_32 hf_spread_bp hf_snapshot_rate_8",
+      "extra": "hf_mid_ret_8 hf_mid_ret_32 hf_return_acf hf_downside_share hf_mid_change_share hf_flow_pca_share hf_flow_effective_dim",
+      "external": "规则报价采样网格及完整性记录，固定 Δ 与 τ。计算历史基线时以 t 前同长度时钟窗重采样。",
+      "base": "最近完整等长窗的已实现方差及训练期分时均值。",
+      "first": "B04",
+      "challengers": "H04",
+      "fit": "改用树回归头预测非负方差，采用平方损失并给预测设定正下限。因果时序模型可用正输出直接优化 QLIKE。",
+      "score": "QLIKE 的 ln(v̂)+RV/v̂ 越低越好。同 Δ、τ 及有效网格按股日等权，v̂>0。",
+      "guard": "历史帧波动和未来秒窗方差须区分单位。丢包或陈旧网格不可当成真实零波动。",
+      "split": "HA",
+      "aux": "",
+      "aux_notes": "",
+      "refs": "TIME",
+      "name": "短窗已实现方差",
+      "group": "连续盘口",
+      "mode": "hf",
+      "unit": "股票 × 截点 × 连续段",
+      "task": "波动",
+      "routes": "HF01",
+      "usable": "研究设计，需适配标签和训练流程",
+      "features": "hf_realized_vol_8 hf_realized_vol_32 hf_spread_bp hf_snapshot_rate_8 hf_mid_ret_8 hf_mid_ret_32 hf_return_acf hf_downside_share hf_mid_change_share hf_flow_pca_share hf_flow_effective_dim",
+      "model_ids": "B04 H04",
+      "first_name": "HistGradientBoosting",
+      "other_names": "H04 因果 TCN",
+      "inputs": "最近 8 个间隔累积的波动幅度，未年化。 最近 32 个间隔累积的波动幅度，未年化。 立即跨过双边报价的相对价差。 过去八次更新的每秒观察频率。 中价最近 8 个间隔的累计对数收益。 中价最近 32 个间隔的累计对数收益。 过去的相邻中价收益是否同向，负值表示短期反转倾向。 下跌贡献的波动比例。 中价在多少比例的快照间发生变化。 五档归一化流量变化有多少可由单一主轴描述，不表达涨跌符号。 参与率维数，越接近五，变化越分散于多个正交方向。",
+      "model_names": "HistGradientBoosting 因果 TCN"
+    },
+    {
+      "id": "LH07",
+      "core": "hf_realized_vol_8 hf_spread_bp hf_mid_change_share",
+      "extra": "hf_realized_vol_32 hf_bid_max_gap hf_ask_max_gap hf_bid_width hf_ask_width hf_mid_accel hf_trade_net_accel",
+      "external": "同频有效报价路径，预设单步阈值、采样网格和错价判别标准。",
+      "base": "训练窗分时事件频率与历史波动告警。",
+      "first": "B02",
+      "challengers": "B04 H04",
+      "fit": "每起点一行改用二元逻辑头，交叉熵拟合固定窗口内至少一次大幅变动的概率。",
+      "score": "平均精度 AP 越高越好。固定 Δ、阈值及同一批样本，股日赋等总权，报告阳性率，无正例则不可估。",
+      "guard": "阈值只据 t 以前历史更新。缺口后首帧、重开与异常报价不得冒充连续跳动，重叠告警不得跨折。",
+      "split": "HA",
+      "aux": "",
+      "aux_notes": "",
+      "refs": "CAL",
+      "name": "短窗内是否出现大幅单步变动",
+      "group": "连续盘口",
+      "mode": "hf",
+      "unit": "股票 × 截点 × 连续段",
+      "task": "分类",
+      "routes": "HF01",
+      "usable": "研究设计，需适配标签和训练流程",
+      "features": "hf_realized_vol_8 hf_spread_bp hf_mid_change_share hf_realized_vol_32 hf_bid_max_gap hf_ask_max_gap hf_bid_width hf_ask_width hf_mid_accel hf_trade_net_accel",
+      "model_ids": "B02 B04 H04",
+      "first_name": "L2 多项逻辑回归",
+      "other_names": "B04 HistGradientBoosting、H04 因果 TCN",
+      "inputs": "最近 8 个间隔累积的波动幅度，未年化。 立即跨过双边报价的相对价差。 中价在多少比例的快照间发生变化。 最近 32 个间隔累积的波动幅度，未年化。 买方相邻两档最大空隙，提示潜在跳价区间。 卖方相邻两档最大空隙，提示潜在跳价区间。 买方五档价格跨度，反映覆盖的价格区间。 卖方五档价格跨度，反映覆盖的价格区间。 相邻两个区间平均速度之差除以区间中点时间差，正值也可能只是跌速放缓。 主动净买入速度在两个区间中点之间的变化率。",
+      "model_names": "L2 多项逻辑回归 HistGradientBoosting 因果 TCN"
+    },
+    {
+      "id": "LH08",
+      "core": "hf_spread_bp hf_spread_change hf_spread_z hf_depth_l1",
+      "extra": "hf_spread_speed hf_top_depth_share hf_bid_touch_share hf_ask_touch_share hf_bid_depth_speed hf_ask_depth_speed",
+      "external": "同场所双边可交易报价与市场状态。冻结扩大幅度、起始价差和持续格数 k。",
+      "base": "训练期同价差档、同时间段的扩大频率。",
+      "first": "B02",
+      "challengers": "B04 H04",
+      "fit": "每截点一行，二元逻辑交叉熵。序列头只读过去 T 帧，预测未来至少连续 k 格价差扩大的概率。",
+      "score": "二元对数损失越低越好。按股日等权，仅同一网格与有效双边样本比较，另按起始价差分层。",
+      "guard": "持续事件以第 k 格确认，禁止把终点确认信息前移。锁盘、交叉、单边缺失和陈旧状态另列。",
+      "split": "HA",
+      "aux": "",
+      "aux_notes": "",
+      "refs": "CAL",
+      "name": "价差持续扩大",
+      "group": "连续盘口",
+      "mode": "hf",
+      "unit": "股票 × 截点 × 连续段",
+      "task": "分类",
+      "routes": "HF01",
+      "usable": "研究设计，需适配标签和训练流程",
+      "features": "hf_spread_bp hf_spread_change hf_spread_z hf_depth_l1 hf_spread_speed hf_top_depth_share hf_bid_touch_share hf_ask_touch_share hf_bid_depth_speed hf_ask_depth_speed",
+      "model_ids": "B02 B04 H04",
+      "first_name": "L2 多项逻辑回归",
+      "other_names": "B04 HistGradientBoosting、H04 因果 TCN",
+      "inputs": "立即跨过双边报价的相对价差。 价差在扩张还是收缩。 当前价差相对先前常态有多异常。 最优双边合计挂量。 每秒价差扩张量。 双边五档中有多少数量位于最优档。 买方最优档数量占该侧五档的比例。 卖方最优档数量占该侧五档的比例。 可见买方五档总挂量的增减速度。 可见卖方五档总挂量的增减速度。",
+      "model_names": "L2 多项逻辑回归 HistGradientBoosting 因果 TCN"
+    },
+    {
+      "id": "LH09",
+      "core": "hf_bid_depth_5 hf_ask_depth_5 hf_top_depth_share hf_imbalance_l5",
+      "extra": "hf_bid_hhi hf_ask_hhi hf_bid_centroid hf_ask_centroid hf_bid_touch_share hf_ask_touch_share hf_imbalance_slope hf_near_far_imb_gap",
+      "external": "逐档价量及数据有效性。主方案 K=5，事前指定买侧或卖侧，其他 K 必须重建匹配深度。",
+      "base": "训练窗内同侧、同股、同时段典型降幅。",
+      "first": "B05",
+      "challengers": "B04 H04",
+      "fit": "按侧分开，每个起点一行。极端随机树回归最小化平方损失，输出 [0,1] 内的条件均值。",
+      "score": "RMSE 越低越好。固定侧别、K 及完整观察窗，按股日等权汇总平方误差后开方。",
+      "guard": "起始深度必须大于零。用移动档位度量降幅，不能将换档解释为撤单。买卖两侧及相邻窗口同日归组。",
+      "split": "HA",
+      "aux": "",
+      "aux_notes": "",
+      "refs": "TIME",
+      "name": "单侧可见深度最大降幅",
+      "group": "连续盘口",
+      "mode": "hf",
+      "unit": "股票 × 截点 × 连续段",
+      "task": "回归",
+      "routes": "HF01",
+      "usable": "研究设计，需适配标签和训练流程",
+      "features": "hf_bid_depth_5 hf_ask_depth_5 hf_top_depth_share hf_imbalance_l5 hf_bid_hhi hf_ask_hhi hf_bid_centroid hf_ask_centroid hf_bid_touch_share hf_ask_touch_share hf_imbalance_slope hf_near_far_imb_gap",
+      "model_ids": "B05 B04 H04",
+      "first_name": "ExtraTrees 极端随机树",
+      "other_names": "B04 HistGradientBoosting、H04 因果 TCN",
+      "inputs": "五档内可见买方承接量。 五档内可见卖方供应量。 双边五档中有多少数量位于最优档。 前 5 档累计队列不平衡，正值表示该深度买方挂量较多。 买方挂量集中度，接近 1 时单档占优。 卖方挂量集中度，接近 1 时单档占优。 买方按量加权的平均档位，越大表示挂量越靠后。 卖方按量加权的平均档位，越大表示挂量越靠后。 买方最优档数量占该侧五档的比例。 卖方最优档数量占该侧五档的比例。 五个单档压力对档位的最小二乘斜率，正值表示越往外层买方相对越强。 第一档与后四档的压力差，正值表示买方相对优势更集中在第一档。",
+      "model_names": "ExtraTrees 极端随机树 HistGradientBoosting 因果 TCN"
+    },
+    {
+      "id": "LH10",
+      "core": "hf_spread_z hf_spread_bp hf_bid_depth_5 hf_ask_depth_5",
+      "extra": "hf_spread_speed hf_bid_depth_speed hf_ask_depth_speed hf_near_far_imb_gap hf_ofi_near_far hf_trade_speed",
+      "external": "以 t 前资料定正常阈值，在 t 首次确认冲击。需冲击编号、恢复判据、连续观测截止和原因。",
+      "base": "训练期同类型冲击的 Kaplan–Meier 修复曲线。",
+      "first": "H08",
+      "challengers": "H10",
+      "fit": "每次冲击展开为风险格，离散风险负对数似然拟合首次确认恢复的概率。H10 用冲击前至 t 的因果序列。",
+      "score": "删失加权积分 Brier 越低越好。在共同随访区间按独立冲击事件等权。",
+      "guard": "恢复时刻取第 k 个合格格点。未修复前不重复起算，重叠事件整体切分。冲击后的补单信息不能回填到 t。 删失依赖于输入时检查权重模型与可识别性。",
+      "split": "HA",
+      "aux": "",
+      "aux_notes": "",
+      "refs": "LCOMP THR1 FIL",
+      "name": "流动性冲击后的修复时长",
+      "group": "连续盘口",
+      "mode": "hf",
+      "unit": "股票 × 已确认的冲击事件",
+      "task": "生存",
+      "routes": "HF01",
+      "usable": "研究设计，需适配标签和训练流程",
+      "features": "hf_spread_z hf_spread_bp hf_bid_depth_5 hf_ask_depth_5 hf_spread_speed hf_bid_depth_speed hf_ask_depth_speed hf_near_far_imb_gap hf_ofi_near_far hf_trade_speed",
+      "model_ids": "H08 H10",
+      "first_name": "Kaplan–Meier / Cox / 离散风险率",
+      "other_names": "H10 卷积注意力生存模型",
+      "inputs": "当前价差相对先前常态有多异常。 立即跨过双边报价的相对价差。 五档内可见买方承接量。 五档内可见卖方供应量。 每秒价差扩张量。 可见买方五档总挂量的增减速度。 可见卖方五档总挂量的增减速度。 第一档与后四档的压力差，正值表示买方相对优势更集中在第一档。 顶档净变化与外四档平均净变化的同步程度。 总成交量的每秒强度。",
+      "model_names": "Kaplan–Meier / Cox / 离散风险率 卷积注意力生存模型"
+    },
+    {
+      "id": "LH11",
+      "core": "hf_trade_imb hf_trade_imb_8 hf_trade_speed hf_ofi_l5_norm",
+      "extra": "hf_trade_net hf_trade_net_speed hf_trade_net_accel hf_trade_buy_load hf_trade_sell_load hf_trade_coverage hf_trade_ofi_corr hf_pressure_agreement",
+      "external": "逐笔成交方向、数量、原始时刻及更正版本。t 时历史成交须已到达，标签按完整未来窗聚合。",
+      "base": "零失衡及截至 t 最近等长窗的成交量失衡。",
+      "first": "B05",
+      "challengers": "H02 H04",
+      "fit": "每起点回归未来非空成交窗的失衡比例。树头拟合平方损失，序列头可改用 tanh 限制到 [−1,1]。",
+      "score": "MAE 越低越好。在成交量为正且方向覆盖合格的同一集合按股日等权，另报无成交率。",
+      "guard": "不将欠缺主动方标志的成交归为卖出。历史成交与未来窗边界不可重叠，不能把无量窗记为中性。",
+      "split": "HA",
+      "aux": "M17",
+      "aux_notes": "M17 用严格时间折外基模型分数组合，原始样本不能自拟合。",
+      "refs": "TIME",
+      "name": "未来主动成交量失衡",
+      "group": "连续盘口",
+      "mode": "hf",
+      "unit": "股票 × 截点 × 连续段",
+      "task": "回归",
+      "routes": "HF01",
+      "usable": "研究设计，需适配标签和训练流程",
+      "features": "hf_trade_imb hf_trade_imb_8 hf_trade_speed hf_ofi_l5_norm hf_trade_net hf_trade_net_speed hf_trade_net_accel hf_trade_buy_load hf_trade_sell_load hf_trade_coverage hf_trade_ofi_corr hf_pressure_agreement",
+      "model_ids": "B05 H02 H04 M17",
+      "first_name": "ExtraTrees 极端随机树",
+      "other_names": "H02 订单流 MLP、H04 因果 TCN",
+      "inputs": "本区间主动交易方向偏好。 按成交量加权的近期方向偏好。 总成交量的每秒强度。 全部五档净流量代理相对于平均挂量的大小。 主动买入与主动卖出的数量差。 主动买卖净量的每秒强度。 主动净买入速度在两个区间中点之间的变化率。 主动买量相对前一帧卖一可见量的压力。 主动卖量相对前一帧买一可见量的压力。 过去区间内有主动成交记录的比例。 主动净成交与盘口净变化的一致程度。 正值为可见压力与主动成交同向，负值为背离。",
+      "model_names": "ExtraTrees 极端随机树 订单流 MLP 因果 TCN 时间折外 Stacking"
+    },
+    {
+      "id": "LH12",
+      "core": "",
+      "extra": "",
+      "external": "仅用盘前截点已公开的试撮价格、可撮合量、未匹配量、场所、交易状态和距计划开盘秒数。标签依赖官方竞价消息与正量字段。",
+      "base": "训练窗同场所、同截点的正量撮合比例。",
+      "first": "B02",
+      "challengers": "B04",
+      "fit": "股票 × 开盘场次 × 固定截点。重配二元逻辑头，交叉熵预测截止时出现正量集合成交的概率。",
+      "score": "Brier 越低越好。在同市场同截点且消息完整的场次，按开盘日等权。",
+      "guard": "竞价专用输入，禁接当日连续盘特征。零量跨盘消息不能判正。未收到完整状态不判负，同一场次所有截点同折。",
+      "split": "HB",
+      "aux": "",
+      "aux_notes": "",
+      "refs": "CAL",
+      "name": "限时内有无正量开盘撮合",
+      "group": "开盘集合竞价",
+      "mode": "hf",
+      "unit": "股票 × 开盘场次 × 盘前截点",
+      "task": "分类",
+      "routes": "HF04",
+      "usable": "研究设计，需适配标签和训练流程",
+      "features": "",
+      "model_ids": "B02 B04",
+      "first_name": "L2 多项逻辑回归",
+      "other_names": "B04 HistGradientBoosting",
+      "inputs": "",
+      "model_names": "L2 多项逻辑回归 HistGradientBoosting"
+    },
+    {
+      "id": "LH13",
+      "core": "",
+      "extra": "",
+      "external": "t 时的盘前参考价 Rₜ、试撮轨迹、失衡量和报价有效性。实际首撮价及正量标志仅供标注。",
+      "base": "沿用盘前参考价，预测偏离 0 bp。",
+      "first": "B04",
+      "challengers": "B05 H04",
+      "fit": "每个固定盘前截点一行，改用绝对损失树回归输出条件中位偏离。H04 只输入截至 t 的试撮事件序列和时间差。",
+      "score": "条件 MAE 越低越好。只用已发生正量首撮且参考价合格的共同场次，按开盘日等权，单位 bp。",
+      "guard": "禁止使用最后试撮价倒填或用连续市场首笔代替首撮。LH12 真实结果仅限筛选标签总体，预估概率作输入须为时间折外值。",
+      "split": "HB",
+      "aux": "",
+      "aux_notes": "",
+      "refs": "TIME",
+      "name": "首撮价格相对盘前参考价的偏离",
+      "group": "开盘集合竞价",
+      "mode": "hf",
+      "unit": "股票 × 开盘场次 × 盘前截点",
+      "task": "回归",
+      "routes": "HF04",
+      "usable": "研究设计，需适配标签和训练流程",
+      "features": "",
+      "model_ids": "B04 B05 H04",
+      "first_name": "HistGradientBoosting",
+      "other_names": "B05 ExtraTrees 极端随机树、H04 因果 TCN",
+      "inputs": "",
+      "model_names": "HistGradientBoosting ExtraTrees 极端随机树 因果 TCN"
+    },
+    {
+      "id": "LH14",
+      "core": "",
+      "extra": "",
+      "external": "t 时已见的试算股数、可匹配量轨迹、未匹配方向、股数单位与已成熟历史开盘记录。正式首撮量用于标注。",
+      "base": "t 时试算量及训练窗同股首撮量中位数，统一映射至对数域。",
+      "first": "B04",
+      "challengers": "B05 H04",
+      "fit": "固定盘前截点一行，在正量首撮集合对 ln(1+股数) 用绝对损失回归。序列比较只读盘前历史。",
+      "score": "对数域 MAE 越低越好。相同正量场次、同股数单位且按开盘日等权，另报 LH12 覆盖。",
+      "guard": "不可重复累加买卖双方、历次试算与最终量。条件样本不含零量未撮合场次，不用当天连续盘量回填。",
+      "split": "HB",
+      "aux": "",
+      "aux_notes": "",
+      "refs": "TIME",
+      "name": "首撮成交量",
+      "group": "开盘集合竞价",
+      "mode": "hf",
+      "unit": "股票 × 开盘场次 × 盘前截点",
+      "task": "回归",
+      "routes": "HF04",
+      "usable": "研究设计，需适配标签和训练流程",
+      "features": "",
+      "model_ids": "B04 B05 H04",
+      "first_name": "HistGradientBoosting",
+      "other_names": "B05 ExtraTrees 极端随机树、H04 因果 TCN",
+      "inputs": "",
+      "model_names": "HistGradientBoosting ExtraTrees 极端随机树 因果 TCN"
+    },
+    {
+      "id": "LH21",
+      "core": "hf_spread_bp hf_depth_l1 hf_imbalance_l1 hf_ofi_l1_norm",
+      "extra": "hf_bid_queue_speed hf_ask_queue_speed hf_trade_speed hf_trade_imb_8 hf_snapshot_rate_8",
+      "external": "t 已知委托方向、限价距离、数量、类型及可观测队列代理。另需真实受理、逐次成交、撤余、到期和断流时刻。",
+      "base": "训练期同委托类型 Aalen–Johansen 首成累计发生率。",
+      "first": "H09",
+      "challengers": "H08 H10",
+      "fit": "受理版本 × 风险时间格。竞争风险交叉熵区分首成、撤销或到期等终止与继续存续，积分得首成累计概率。",
+      "score": "预定 τ 首成的删失加权 Brier 越低越好。全部符合条件受理版本等权，按母单聚类。",
+      "guard": "真实撤余与到期会阻止首成，属于竞争终点。断流才可能删失。报价触及不证明成交，受理后实测队前量不能回到下单前。 若只能得到行情快照，首成样本无从确认，停止此实验。",
+      "split": "HC",
+      "aux": "H12",
+      "aux_notes": "H12 下游报价控制，仅可引用独立估计的风险和成交信息。",
+      "refs": "LCOMP THR1 FIL",
+      "name": "首次成交等待与限时首次成交",
+      "group": "委托与执行",
+      "mode": "hf",
+      "unit": "已受理委托 × 版本",
+      "task": "竞争风险",
+      "routes": "HF02",
+      "usable": "研究设计，需适配标签和训练流程",
+      "features": "hf_spread_bp hf_depth_l1 hf_imbalance_l1 hf_ofi_l1_norm hf_bid_queue_speed hf_ask_queue_speed hf_trade_speed hf_trade_imb_8 hf_snapshot_rate_8",
+      "model_ids": "H09 H08 H10 H12",
+      "first_name": "竞争风险模型",
+      "other_names": "H08 Kaplan–Meier / Cox / 离散风险率、H10 卷积注意力生存模型",
+      "inputs": "立即跨过双边报价的相对价差。 最优双边合计挂量。 前 1 档累计队列不平衡，正值表示该深度买方挂量较多。 用两帧平均顶档量归一的净流量。 最优买价不变时该档挂量的净变化速度。 最优卖价不变时该档挂量的净变化速度。 总成交量的每秒强度。 按成交量加权的近期方向偏好。 过去八次更新的每秒观察频率。",
+      "model_names": "竞争风险模型 Kaplan–Meier / Cox / 离散风险率 卷积注意力生存模型 Avellaneda–Stoikov"
+    },
+    {
+      "id": "LH22",
+      "core": "hf_spread_bp hf_bid_depth_5 hf_ask_depth_5 hf_trade_speed",
+      "extra": "hf_trade_sell_load hf_trade_buy_load hf_ofi_l5_sum_8 hf_trade_coverage hf_imbalance_weighted",
+      "external": "t 已知原始量 Q、价格距离及订单规则。要求受理版本与去重成交量、终止和修正日志，能够核实累计量等于 Q。",
+      "base": "训练窗同数量档和价格距离的全成累计发生率。",
+      "first": "H09",
+      "challengers": "H10 H08",
+      "fit": "受理版本 × 风险格，离散竞争风险负对数似然。部分成交仍处于全成风险集，全成、终止与继续等待分开。",
+      "score": "同一 τ 的全成删失加权 Brier 越低越好。全体合格受理版本等权，按母单聚类。",
+      "guard": "禁止以未来首成或最终已成比例为输入。核验同一总体的全成概率不超过首成概率。撤余、替换与失访分开。",
+      "split": "HC",
+      "aux": "H12",
+      "aux_notes": "H12 下游报价控制，仅可引用独立估计的风险和成交信息。",
+      "refs": "LCOMP THR1 FIL",
+      "name": "完全成交等待与限时完成",
+      "group": "委托与执行",
+      "mode": "hf",
+      "unit": "已受理委托 × 版本",
+      "task": "竞争风险",
+      "routes": "HF02",
+      "usable": "研究设计，需适配标签和训练流程",
+      "features": "hf_spread_bp hf_bid_depth_5 hf_ask_depth_5 hf_trade_speed hf_trade_sell_load hf_trade_buy_load hf_ofi_l5_sum_8 hf_trade_coverage hf_imbalance_weighted",
+      "model_ids": "H09 H10 H08 H12",
+      "first_name": "竞争风险模型",
+      "other_names": "H10 卷积注意力生存模型、H08 Kaplan–Meier / Cox / 离散风险率",
+      "inputs": "立即跨过双边报价的相对价差。 五档内可见买方承接量。 五档内可见卖方供应量。 总成交量的每秒强度。 主动卖量相对前一帧买一可见量的压力。 主动买量相对前一帧卖一可见量的压力。 八次观测的五档累计净流量。 过去区间内有主动成交记录的比例。 按档位倒数衰减的买卖压力，近档占比更高。",
+      "model_names": "竞争风险模型 卷积注意力生存模型 Kaplan–Meier / Cox / 离散风险率 Avellaneda–Stoikov"
+    },
+    {
+      "id": "LH23",
+      "core": "hf_bid_depth_5 hf_ask_depth_5 hf_imbalance_l5 hf_trade_imb_8",
+      "extra": "hf_trade_speed hf_bid_queue_speed hf_ask_queue_speed hf_trade_coverage hf_trade_net_speed",
+      "external": "t 已知限价、方向、初始数量和委托规则。期限内有效成交明细、撤余和终态仅供标注。",
+      "base": "训练期同订单类型、数量档的平均成交比例。",
+      "first": "B04",
+      "challengers": "B05 H09",
+      "fit": "每个受理版本一行，以平方损失拟合比例并限至 [0,1]。H09 只能辅助分解边界概率，还需单独估部分成交量。",
+      "score": "成交比例 MAE 越低越好。按终点可确定的版本等权，另报失访率及数量加权敏感性。",
+      "guard": "保留真实零与全成。早期断流未决不能当零。撤余后部分量保留，改价版本与母单不跨折，异常超量需复核。",
+      "split": "HC",
+      "aux": "",
+      "aux_notes": "",
+      "refs": "TIME",
+      "name": "限时成交比例",
+      "group": "委托与执行",
+      "mode": "hf",
+      "unit": "已受理委托 × 版本",
+      "task": "回归",
+      "routes": "HF02",
+      "usable": "研究设计，需适配标签和训练流程",
+      "features": "hf_bid_depth_5 hf_ask_depth_5 hf_imbalance_l5 hf_trade_imb_8 hf_trade_speed hf_bid_queue_speed hf_ask_queue_speed hf_trade_coverage hf_trade_net_speed",
+      "model_ids": "B04 B05 H09",
+      "first_name": "HistGradientBoosting",
+      "other_names": "B05 ExtraTrees 极端随机树、H09 竞争风险模型",
+      "inputs": "五档内可见买方承接量。 五档内可见卖方供应量。 前 5 档累计队列不平衡，正值表示该深度买方挂量较多。 按成交量加权的近期方向偏好。 总成交量的每秒强度。 最优买价不变时该档挂量的净变化速度。 最优卖价不变时该档挂量的净变化速度。 过去区间内有主动成交记录的比例。 主动买卖净量的每秒强度。",
+      "model_names": "HistGradientBoosting ExtraTrees 极端随机树 竞争风险模型"
+    },
+    {
+      "id": "LH24",
+      "core": "hf_spread_bp hf_imbalance_l1 hf_trade_speed hf_depth_l1",
+      "extra": "hf_bid_depth_speed hf_ask_depth_speed hf_trade_imb hf_ofi_persistence hf_elapsed_s",
+      "external": "截至 t 的委托意图、数量和生效规则，加受理日志、状态转换、替换链和完整成交回报核验终点。",
+      "base": "训练期相同委托类型的合法联合状态频率。",
+      "first": "B02",
+      "challengers": "B04 H09",
+      "fit": "每单一行。以成交档位与终止原因的合法组合作为多分类编码，softmax 交叉熵。H09 可扩展为多状态模型。",
+      "score": "联合状态对数损失越低越好。按同 τ 且状态可确定的受理版本等权，按母单聚类。",
+      "guard": "不把撤单请求当作撤销生效。提前断流不得推定存续，拒单另列。未来改价次数与最终原因均不得作特征。",
+      "split": "HC",
+      "aux": "",
+      "aux_notes": "",
+      "refs": "CAL",
+      "name": "截止时的订单状态与撤余原因",
+      "group": "委托与执行",
+      "mode": "hf",
+      "unit": "已受理委托 × 版本",
+      "task": "分类",
+      "routes": "HF02",
+      "usable": "研究设计，需适配标签和训练流程",
+      "features": "hf_spread_bp hf_imbalance_l1 hf_trade_speed hf_depth_l1 hf_bid_depth_speed hf_ask_depth_speed hf_trade_imb hf_ofi_persistence hf_elapsed_s",
+      "model_ids": "B02 B04 H09",
+      "first_name": "L2 多项逻辑回归",
+      "other_names": "B04 HistGradientBoosting、H09 竞争风险模型",
+      "inputs": "立即跨过双边报价的相对价差。 前 1 档累计队列不平衡，正值表示该深度买方挂量较多。 总成交量的每秒强度。 最优双边合计挂量。 可见买方五档总挂量的增减速度。 可见卖方五档总挂量的增减速度。 本区间主动交易方向偏好。 净流方向持续性，接近零表示双向抵消。 相邻快照相隔多久，可标出停顿或不规则抽样。",
+      "model_names": "L2 多项逻辑回归 HistGradientBoosting 竞争风险模型"
+    },
+    {
+      "id": "LH25",
+      "core": "hf_spread_bp hf_imbalance_l1 hf_ofi_l1_norm hf_realized_vol_8",
+      "extra": "hf_imbalance_speed hf_bid_queue_speed hf_ask_queue_speed hf_trade_net_speed hf_ofi_return_corr",
+      "external": "t 已知订单方向及限价，另需受理时刻、逐笔成交、可排序中价事件及终止记录。H06、H07 还需事件级增删和成交。",
+      "base": "训练窗同侧同价格距离的分原因累计发生率。",
+      "first": "H09",
+      "challengers": "H07 H06",
+      "fit": "每个已入簿版本展开风险格，联合首成、首次不利移价、终止与继续存续。用离散风险交叉熵，事件强度模型需转换成同期限累计概率。",
+      "score": "各原因 τ 累计发生的删失加权 Brier 等权平均，越低越好。受理版本等权，同阈值比较。",
+      "guard": "到达中价在 t 未知时仅作标注。成交和移价同刻需按交易所序号，无法判序单独处理，不能用接收先后来猜。",
+      "split": "HC",
+      "aux": "",
+      "aux_notes": "",
+      "refs": "LCOMP THR1 FIL",
+      "name": "首次成交与首次不利移价的先后",
+      "group": "委托与执行",
+      "mode": "hf",
+      "unit": "已受理委托 × 版本",
+      "task": "竞争风险",
+      "routes": "HF02",
+      "usable": "研究设计，需适配标签和训练流程",
+      "features": "hf_spread_bp hf_imbalance_l1 hf_ofi_l1_norm hf_realized_vol_8 hf_imbalance_speed hf_bid_queue_speed hf_ask_queue_speed hf_trade_net_speed hf_ofi_return_corr",
+      "model_ids": "H09 H07 H06",
+      "first_name": "竞争风险模型",
+      "other_names": "H07 Queue-reactive 状态模型、H06 多元 Hawkes 过程",
+      "inputs": "立即跨过双边报价的相对价差。 前 1 档累计队列不平衡，正值表示该深度买方挂量较多。 用两帧平均顶档量归一的净流量。 最近 8 个间隔累积的波动幅度，未年化。 五档相对买压的每秒净变化。 最优买价不变时该档挂量的净变化速度。 最优卖价不变时该档挂量的净变化速度。 主动买卖净量的每秒强度。 净流与同期中价变化的联动程度。",
+      "model_names": "竞争风险模型 Queue-reactive 状态模型 多元 Hawkes 过程"
+    },
+    {
+      "id": "LH26",
+      "core": "hf_elapsed_s hf_snapshot_rate_8 hf_spread_bp hf_trade_speed",
+      "extra": "hf_interval_cv_8 hf_trade_net_accel hf_bid_queue_speed hf_ask_queue_speed hf_trade_imb",
+      "external": "真实撤单请求发出时的可知余量、订单年龄、通道和历史延迟分布。需同步交易所事件时刻、请求编号及结果。",
+      "base": "训练期同通道、同时间段的在途新增成交率。",
+      "first": "B02",
+      "challengers": "B04 H09",
+      "fit": "一次可识别的撤单请求一行，二元逻辑交叉熵。失访较多时另以成交与请求终止的竞争风险建模。",
+      "score": "Brier 越低越好。同一 τ 内结局可确定的请求等权，按母单聚类，另报失访敏感性。",
+      "guard": "本次真实延迟与撤单结果禁止作输入。早已成交但回报晚到不算新增，无法同步或未明确归属的请求排除。",
+      "split": "HC",
+      "aux": "",
+      "aux_notes": "",
+      "refs": "CAL",
+      "name": "撤单在途新增成交",
+      "group": "委托与执行",
+      "mode": "hf",
+      "unit": "撤单请求 × 委托版本",
+      "task": "分类",
+      "routes": "HF02",
+      "usable": "研究设计，需适配标签和训练流程",
+      "features": "hf_elapsed_s hf_snapshot_rate_8 hf_spread_bp hf_trade_speed hf_interval_cv_8 hf_trade_net_accel hf_bid_queue_speed hf_ask_queue_speed hf_trade_imb",
+      "model_ids": "B02 B04 H09",
+      "first_name": "L2 多项逻辑回归",
+      "other_names": "B04 HistGradientBoosting、H09 竞争风险模型",
+      "inputs": "相邻快照相隔多久，可标出停顿或不规则抽样。 过去八次更新的每秒观察频率。 立即跨过双边报价的相对价差。 总成交量的每秒强度。 报价采样节奏的不均匀程度。 主动净买入速度在两个区间中点之间的变化率。 最优买价不变时该档挂量的净变化速度。 最优卖价不变时该档挂量的净变化速度。 本区间主动交易方向偏好。",
+      "model_names": "L2 多项逻辑回归 HistGradientBoosting 竞争风险模型"
+    },
+    {
+      "id": "LH27",
+      "core": "hf_spread_bp hf_walk_buy hf_walk_sell hf_depth_l1",
+      "extra": "hf_bid_vwap_gap hf_ask_vwap_gap hf_bid_centroid hf_ask_centroid hf_trade_buy_load hf_trade_sell_load",
+      "external": "t 时订单侧别、目标量、报价与限价约束。真实撮合生效前中价、有效执行价量和观察窗结束信息只用于结果计算。",
+      "base": "训练窗同方向、规模和委托类型的滑点中位数。",
+      "first": "B04",
+      "challengers": "B05",
+      "fit": "受理版本汇总实际成交量加权价格后形成一行，绝对损失回归条件滑点，输出 bp。",
+      "score": "MAE 越低越好。仅在已成交且观察完整的共同委托版本上等权，分买卖侧报覆盖。",
+      "guard": "静态穿档是假定数量下的压力代理。不得使用实际成交数量重算输入。无成交无滑点，不能用零代替。",
+      "split": "HC",
+      "aux": "",
+      "aux_notes": "",
+      "refs": "TIME",
+      "name": "已成交部分的到达价滑点",
+      "group": "委托与执行",
+      "mode": "hf",
+      "unit": "已受理委托 × 版本",
+      "task": "回归",
+      "routes": "HF02",
+      "usable": "研究设计，需适配标签和训练流程",
+      "features": "hf_spread_bp hf_walk_buy hf_walk_sell hf_depth_l1 hf_bid_vwap_gap hf_ask_vwap_gap hf_bid_centroid hf_ask_centroid hf_trade_buy_load hf_trade_sell_load",
+      "model_ids": "B04 B05",
+      "first_name": "HistGradientBoosting",
+      "other_names": "B05 ExtraTrees 极端随机树",
+      "inputs": "立即跨过双边报价的相对价差。 主动买入穿透卖盘的静态成本，含半边价差。 主动卖出穿透买盘的静态成本，含半边价差。 最优双边合计挂量。 买方全五档量加权价格离最优报价的距离。 卖方全五档量加权价格离最优报价的距离。 买方按量加权的平均档位，越大表示挂量越靠后。 卖方按量加权的平均档位，越大表示挂量越靠后。 主动买量相对前一帧卖一可见量的压力。 主动卖量相对前一帧买一可见量的压力。",
+      "model_names": "HistGradientBoosting ExtraTrees 极端随机树"
+    },
+    {
+      "id": "LH28",
+      "core": "hf_spread_bp hf_realized_vol_32 hf_trade_speed hf_bid_depth_5 hf_ask_depth_5",
+      "extra": "hf_walk_buy hf_walk_sell hf_bid_vwap_gap hf_ask_vwap_gap hf_imbalance_weighted hf_trade_coverage",
+      "external": "母单决策已知 Q、基准价、方向和计划期限。需完整子单链、费用返佣、未完成量和终点标价。",
+      "base": "训练窗同名义规模和计划期限的成本中位数。",
+      "first": "B05",
+      "challengers": "B04",
+      "fit": "一笔母单一行。极端随机树以绝对误差准则估计实施差额，需改回归器配置。H13 只作理论成本参照。",
+      "score": "母单等权的实施差额 MAE 越低越好。统一计价、费用和未完成标价规则，单位 bp。",
+      "guard": "全未成仍计机会成本。不得输入最终完成率、实现冲击或未来拆单计划。母单及其所有子单、追单同折。",
+      "split": "HC",
+      "aux": "H13 H14",
+      "aux_notes": "H13 理论执行成本对照，不能直接用监督分数替代。 H14 下游控制研究，另需行为策略、支持度与独立环境，禁止用本表直接训练。",
+      "refs": "TIME",
+      "name": "母单实施差额与未完成机会成本",
+      "group": "委托与执行",
+      "mode": "hf",
+      "unit": "母单 × 评价截止点",
+      "task": "回归",
+      "routes": "HF02",
+      "usable": "研究设计，需适配标签和训练流程",
+      "features": "hf_spread_bp hf_realized_vol_32 hf_trade_speed hf_bid_depth_5 hf_ask_depth_5 hf_walk_buy hf_walk_sell hf_bid_vwap_gap hf_ask_vwap_gap hf_imbalance_weighted hf_trade_coverage",
+      "model_ids": "B05 B04 H13 H14",
+      "first_name": "ExtraTrees 极端随机树",
+      "other_names": "B04 HistGradientBoosting",
+      "inputs": "立即跨过双边报价的相对价差。 最近 32 个间隔累积的波动幅度，未年化。 总成交量的每秒强度。 五档内可见买方承接量。 五档内可见卖方供应量。 主动买入穿透卖盘的静态成本，含半边价差。 主动卖出穿透买盘的静态成本，含半边价差。 买方全五档量加权价格离最优报价的距离。 卖方全五档量加权价格离最优报价的距离。 按档位倒数衰减的买卖压力，近档占比更高。 过去区间内有主动成交记录的比例。",
+      "model_names": "ExtraTrees 极端随机树 HistGradientBoosting Almgren–Chriss 约束强化学习"
+    },
+    {
+      "id": "LH29",
+      "core": "hf_spread_bp hf_depth_l1 hf_weighted_mid_gap hf_imbalance_l1",
+      "extra": "hf_walk_sell hf_walk_buy hf_bid_touch_share hf_ask_touch_share",
+      "external": "t 时可见订单属性与报价。逐笔成交价、有效股数、主动方标记及成交前最后合格中价仅供标注或评估权重。",
+      "base": "训练窗同预定订单类型和价差档的股数加权中位数。",
+      "first": "B04",
+      "challengers": "B05 H11",
+      "fit": "每个匹配成交一行，树回归用股数加权绝对损失，估计双边有效价差。H11 改为成本头。",
+      "score": "股数加权 MAE 越低越好。相同场所报价定义、主动方可识别的成交集合，按母单聚类。",
+      "guard": "实际成交价与成交前中价会直接给出答案。事前输入冻结在 t，方向使用真实主动方作标签定义，不得用我方方向替代。",
+      "split": "HC",
+      "aux": "",
+      "aux_notes": "",
+      "refs": "TIME",
+      "name": "逐笔有效价差",
+      "group": "委托与执行",
+      "mode": "hf",
+      "unit": "一笔有效成交 × 参考时刻",
+      "task": "回归",
+      "routes": "HF02",
+      "usable": "研究设计，需适配标签和训练流程",
+      "features": "hf_spread_bp hf_depth_l1 hf_weighted_mid_gap hf_imbalance_l1 hf_walk_sell hf_walk_buy hf_bid_touch_share hf_ask_touch_share",
+      "model_ids": "B04 B05 H11",
+      "first_name": "HistGradientBoosting",
+      "other_names": "B05 ExtraTrees 极端随机树、H11 条件 Markout 回归",
+      "inputs": "立即跨过双边报价的相对价差。 最优双边合计挂量。 以对侧最优挂量加权后的报价重心相对中价的偏离。 前 1 档累计队列不平衡，正值表示该深度买方挂量较多。 主动卖出穿透买盘的静态成本，含半边价差。 主动买入穿透卖盘的静态成本，含半边价差。 买方最优档数量占该侧五档的比例。 卖方最优档数量占该侧五档的比例。",
+      "model_names": "HistGradientBoosting ExtraTrees 极端随机树 条件 Markout 回归"
+    },
+    {
+      "id": "LH30",
+      "core": "hf_spread_bp hf_imbalance_l1 hf_ofi_l1_norm hf_trade_imb_8",
+      "extra": "hf_weighted_mid_gap hf_ofi_return_corr hf_lag_ofi_return_corr hf_trade_return_corr hf_trade_ofi_corr hf_pressure_agreement",
+      "external": "t 时可见挂单侧别、价格距离及量。另需有效成交价量、成交前中价和各期限的后续合格报价，核对角色与费用口径。",
+      "base": "训练窗同侧同预定订单类型的毛标记差均值。",
+      "first": "H11",
+      "challengers": "H04 B04",
+      "fit": "每笔有效成交一行，平方损失估计成交条件下的有符号毛 Markout。H04 用 t 以前的因果序列输出多期限向量。",
+      "score": "逐笔等权 MAE 越低越好。同期限、同基准中价、同合格成交样本，分角色和买卖侧报偏差。",
+      "guard": "未来成交只决定条件样本和标签锚点。未成交无该值，需与 LH21 分开评估。母单和多期限同折，禁止使用真实成交后状态。",
+      "split": "HD",
+      "aux": "H12",
+      "aux_notes": "H12 下游报价控制，仅可引用独立估计的风险和成交信息。",
+      "refs": "TIME",
+      "name": "我方逐笔成交后毛 Markout",
+      "group": "成交后与全单结果",
+      "mode": "hf",
+      "unit": "一笔有效成交 × 参考时刻",
+      "task": "回归",
+      "routes": "HF03",
+      "usable": "研究设计，需适配标签和训练流程",
+      "features": "hf_spread_bp hf_imbalance_l1 hf_ofi_l1_norm hf_trade_imb_8 hf_weighted_mid_gap hf_ofi_return_corr hf_lag_ofi_return_corr hf_trade_return_corr hf_trade_ofi_corr hf_pressure_agreement",
+      "model_ids": "H11 H04 B04 H12",
+      "first_name": "条件 Markout 回归",
+      "other_names": "H04 因果 TCN、B04 HistGradientBoosting",
+      "inputs": "立即跨过双边报价的相对价差。 前 1 档累计队列不平衡，正值表示该深度买方挂量较多。 用两帧平均顶档量归一的净流量。 按成交量加权的近期方向偏好。 以对侧最优挂量加权后的报价重心相对中价的偏离。 净流与同期中价变化的联动程度。 历史上净流领先一帧时与后续价格变化的相关性。 主动净成交与同期中价变化的一致程度。 主动净成交与盘口净变化的一致程度。 正值为可见压力与主动成交同向，负值为背离。",
+      "model_names": "条件 Markout 回归 因果 TCN HistGradientBoosting Avellaneda–Stoikov"
+    },
+    {
+      "id": "LH31",
+      "core": "hf_imbalance_l1 hf_ofi_l5_norm hf_trade_imb_8 hf_mid_velocity",
+      "extra": "hf_imbalance_speed hf_ofi_persistence hf_trade_buy_load hf_trade_sell_load hf_mid_accel hf_pressure_agreement",
+      "external": "t 时已知委托条件。须有实际被动成交认定、我方方向、成交前及期限末有效中价，明确跟踪时长。",
+      "base": "零漂移及训练窗同侧被动成交不利漂移均值。",
+      "first": "H11",
+      "challengers": "H04 B04",
+      "fit": "仅在被动成交总体按笔训练，把回归目标改为损失为正的有符号中价漂移，使用平方损失。",
+      "score": "按被动成交逐笔等权 MAE 越低越好。固定同侧、同 τ 及报价口径，按母单聚类。",
+      "guard": "排除主动成交及角色不明者。成交价优势不能混入漂移。不得将事后认定的被动角色作为下单前已知属性。",
+      "split": "HD",
+      "aux": "H12",
+      "aux_notes": "H12 下游报价控制，仅可引用独立估计的风险和成交信息。",
+      "refs": "TIME",
+      "name": "被动成交后的不利中价漂移",
+      "group": "成交后与全单结果",
+      "mode": "hf",
+      "unit": "一笔有效成交 × 参考时刻",
+      "task": "回归",
+      "routes": "HF03",
+      "usable": "研究设计，需适配标签和训练流程",
+      "features": "hf_imbalance_l1 hf_ofi_l5_norm hf_trade_imb_8 hf_mid_velocity hf_imbalance_speed hf_ofi_persistence hf_trade_buy_load hf_trade_sell_load hf_mid_accel hf_pressure_agreement",
+      "model_ids": "H11 H04 B04 H12",
+      "first_name": "条件 Markout 回归",
+      "other_names": "H04 因果 TCN、B04 HistGradientBoosting",
+      "inputs": "前 1 档累计队列不平衡，正值表示该深度买方挂量较多。 全部五档净流量代理相对于平均挂量的大小。 按成交量加权的近期方向偏好。 中价对数收益的每秒变化率。 五档相对买压的每秒净变化。 净流方向持续性，接近零表示双向抵消。 主动买量相对前一帧卖一可见量的压力。 主动卖量相对前一帧买一可见量的压力。 相邻两个区间平均速度之差除以区间中点时间差，正值也可能只是跌速放缓。 正值为可见压力与主动成交同向，负值为背离。",
+      "model_names": "条件 Markout 回归 因果 TCN HistGradientBoosting Avellaneda–Stoikov"
+    },
+    {
+      "id": "LH32",
+      "core": "hf_spread_bp hf_weighted_mid_gap hf_imbalance_l1 hf_ofi_l1_norm",
+      "extra": "hf_mid_speed_8 hf_trade_imb_8 hf_trade_return_corr hf_ofi_return_corr hf_near_far_imb_gap",
+      "external": "t 时可见订单及报价。需有效成交价格数量、主动方向、成交前中价及同口径终点中价。",
+      "base": "训练期按预定类型及期限分组的股数加权中位数。",
+      "first": "H11",
+      "challengers": "B05 B04",
+      "fit": "每笔成交一行，股数加权绝对损失回归已实现价差。若分解成两头，使用同一参考中价并检验逐笔恒等式。",
+      "score": "按成交股数加权 MAE 越低越好。与 LH29 使用相同有效逐笔集合和分母，按母单聚类。",
+      "guard": "真实有效价差和实际后续冲击只能用于结果核对。不能把其中一个当事前特征。若叠加预测值，须使用时间折外结果。",
+      "split": "HD",
+      "aux": "",
+      "aux_notes": "",
+      "refs": "TIME",
+      "name": "逐笔已实现价差与冲击分解",
+      "group": "成交后与全单结果",
+      "mode": "hf",
+      "unit": "一笔有效成交 × 参考时刻",
+      "task": "回归",
+      "routes": "HF03",
+      "usable": "研究设计，需适配标签和训练流程",
+      "features": "hf_spread_bp hf_weighted_mid_gap hf_imbalance_l1 hf_ofi_l1_norm hf_mid_speed_8 hf_trade_imb_8 hf_trade_return_corr hf_ofi_return_corr hf_near_far_imb_gap",
+      "model_ids": "H11 B05 B04",
+      "first_name": "条件 Markout 回归",
+      "other_names": "B05 ExtraTrees 极端随机树、B04 HistGradientBoosting",
+      "inputs": "立即跨过双边报价的相对价差。 以对侧最优挂量加权后的报价重心相对中价的偏离。 前 1 档累计队列不平衡，正值表示该深度买方挂量较多。 用两帧平均顶档量归一的净流量。 过去八个间隔的时间加权方向速度。 按成交量加权的近期方向偏好。 主动净成交与同期中价变化的一致程度。 净流与同期中价变化的联动程度。 第一档与后四档的压力差，正值表示买方相对优势更集中在第一档。",
+      "model_names": "条件 Markout 回归 ExtraTrees 极端随机树 HistGradientBoosting"
+    },
+    {
+      "id": "LH33",
+      "core": "hf_spread_bp hf_imbalance_l1 hf_realized_vol_8 hf_ofi_l5_norm",
+      "extra": "hf_downside_share hf_path_efficiency hf_mid_accel hf_mid_change_share hf_trade_net_speed",
+      "external": "t 已知方向与预设阈值。另需真实成交时刻、成交前参考中价、有序后续路径与缺口标记。",
+      "base": "训练窗同侧、同阈值及期限的触及比例。",
+      "first": "B02",
+      "challengers": "B04 H08",
+      "fit": "每笔成交用二元逻辑交叉熵预测是否触及。若需估计等待时间，H08 用首次触及和连续随访终点建模。",
+      "score": "期限 Brier 越低越好。完整固定随访队列逐笔等权，按母单聚类，失访明显时另作删失校正。",
+      "guard": "观察不足且未见触及不能记负。发生断流后再见触及可以证明发生过，不能证明首次时间。多期限不可拆折。",
+      "split": "HD",
+      "aux": "",
+      "aux_notes": "",
+      "refs": "CAL",
+      "name": "成交后路径首次触及不利阈值",
+      "group": "成交后与全单结果",
+      "mode": "hf",
+      "unit": "一笔有效成交 × 参考时刻",
+      "task": "分类",
+      "routes": "HF03",
+      "usable": "研究设计，需适配标签和训练流程",
+      "features": "hf_spread_bp hf_imbalance_l1 hf_realized_vol_8 hf_ofi_l5_norm hf_downside_share hf_path_efficiency hf_mid_accel hf_mid_change_share hf_trade_net_speed",
+      "model_ids": "B02 B04 H08",
+      "first_name": "L2 多项逻辑回归",
+      "other_names": "B04 HistGradientBoosting、H08 Kaplan–Meier / Cox / 离散风险率",
+      "inputs": "立即跨过双边报价的相对价差。 前 1 档累计队列不平衡，正值表示该深度买方挂量较多。 最近 8 个间隔累积的波动幅度，未年化。 全部五档净流量代理相对于平均挂量的大小。 下跌贡献的波动比例。 方向效率，接近正负一表示相应方向的单边路径。 相邻两个区间平均速度之差除以区间中点时间差，正值也可能只是跌速放缓。 中价在多少比例的快照间发生变化。 主动买卖净量的每秒强度。",
+      "model_names": "L2 多项逻辑回归 HistGradientBoosting Kaplan–Meier / Cox / 离散风险率"
+    },
+    {
+      "id": "LH34",
+      "core": "hf_spread_bp hf_imbalance_l1 hf_trade_imb_8 hf_realized_vol_8",
+      "extra": "hf_bid_depth_5 hf_ask_depth_5 hf_ofi_l5_sum_8 hf_trade_coverage hf_pressure_agreement hf_mid_speed_8",
+      "external": "t 时的订单意图、原量、方向和参考中价。需每笔受理版本、W 内有效成交明细、成交后 τ 中价及费用确认。",
+      "base": "全受理样本零值及训练期同类型委托平均净 Markout。",
+      "first": "B04",
+      "challengers": "B05 H09 H11",
+      "fit": "一笔受理版本一行，树回归可用绝对误差学习净标记差中位数，另用平方损失评估均值。H09 与 H11 仅作分解组件，另需数量、时刻及费用条件分布。",
+      "score": "全部结局完整的受理版本逐单等权 MAE 越低越好。固定 W 和 τ，分别核对未成、部分、全成。",
+      "guard": "真实无成交且无费用才记零。需等待最晚有效成交的终点和费用确认，跨窗清理须考虑 W+τ。母单同折，不能用平均成交率乘平均逐笔值。",
+      "split": "HD",
+      "aux": "H12 H14",
+      "aux_notes": "H12 下游报价控制，仅可引用独立估计的风险和成交信息。 H14 下游控制研究，另需行为策略、支持度与独立环境，禁止用本表直接训练。",
+      "refs": "TIME",
+      "name": "全体受理挂单的按量净 Markout",
+      "group": "成交后与全单结果",
+      "mode": "hf",
+      "unit": "已受理委托 × 版本",
+      "task": "回归",
+      "routes": "HF03",
+      "usable": "研究设计，需适配标签和训练流程",
+      "features": "hf_spread_bp hf_imbalance_l1 hf_trade_imb_8 hf_realized_vol_8 hf_bid_depth_5 hf_ask_depth_5 hf_ofi_l5_sum_8 hf_trade_coverage hf_pressure_agreement hf_mid_speed_8",
+      "model_ids": "B04 B05 H09 H11 H12 H14",
+      "first_name": "HistGradientBoosting",
+      "other_names": "B05 ExtraTrees 极端随机树、H09 竞争风险模型、H11 条件 Markout 回归",
+      "inputs": "立即跨过双边报价的相对价差。 前 1 档累计队列不平衡，正值表示该深度买方挂量较多。 按成交量加权的近期方向偏好。 最近 8 个间隔累积的波动幅度，未年化。 五档内可见买方承接量。 五档内可见卖方供应量。 八次观测的五档累计净流量。 过去区间内有主动成交记录的比例。 正值为可见压力与主动成交同向，负值为背离。 过去八个间隔的时间加权方向速度。",
+      "model_names": "HistGradientBoosting ExtraTrees 极端随机树 竞争风险模型 条件 Markout 回归 Avellaneda–Stoikov 约束强化学习"
+    },
+    {
+      "id": "LM01",
+      "split": "MA",
+      "core": "mf_relative_5 mf_relative_20 mf_vol_20 mf_volume_z mf_beta_20",
+      "extra": "mf_residual mf_illiquidity_20 mf_flow_imbalance mf_flow_return_corr ctx_roa",
+      "external": "截至 t 的成员名册、可比价格与同币种基准。未来两端收盘和事后获知的公司行动只作结果核对。",
+      "base": "训练期均值、同期限中位数和零超额。",
+      "first": "B03",
+      "challengers": "B04 B05 M01 M02",
+      "fit": "个股×时点，每行输出一个小数。先标准化做岭回归，平方损失拟合均值。另以 M02 绝对损失拟合中位数。",
+      "score": "MAE 越低越好，先在同一决策时点平均再对时点等权。",
+      "guard": "必须在 e 前真正拿到 X。e=t+1 到 e+h 的收盘只进入标签，指数换样和退市结局使用历史版本。",
+      "aux": "B01 M06 M14 M16 M17",
+      "aux_notes": "B01 训练期朴素基准，非候选预测器。 M06 趋势对照或特征变体，只使用历史量。 M14 以训练窗拟合，用过滤概率作状态分层，不能用全样本平滑。 M16 折内降维和重建，另接下游模型。 M17 用严格时间折外基模型分数组合，原始样本不能自拟合。",
+      "refs": "TIME",
+      "name": "相对基准的未来超额收益",
+      "group": "个股表现与路径",
+      "mode": "mf",
+      "unit": "股票 × 决策时点",
+      "task": "回归",
+      "routes": "MF01 MF02 MF04",
+      "usable": "已有标签与基线，完整验证流程待实现",
+      "features": "mf_relative_5 mf_relative_20 mf_vol_20 mf_volume_z mf_beta_20 mf_residual mf_illiquidity_20 mf_flow_imbalance mf_flow_return_corr ctx_roa",
+      "model_ids": "B03 B04 B05 M01 M02 B01 M06 M14 M16 M17",
+      "first_name": "Ridge 岭回归",
+      "other_names": "B04 HistGradientBoosting、B05 ExtraTrees 极端随机树、M01 Elastic Net、M02 LightGBM / XGBoost / CatBoost",
+      "inputs": "本股五期相对市场强弱 本股二十期相对市场强弱 剔除均值后的每期历史波动 本期量能相对前窗口的异常程度 近期个股对基准收益的回归敏感度 按上期估计的市场回归，本期未解释的收益 每单位成交额对应的绝对价格变化 主动买卖成交量不平衡，正值为主买占优 成交方向与价格方向同步程度 同期资产产生净利的能力",
+      "model_names": "Ridge 岭回归 HistGradientBoosting ExtraTrees 极端随机树 Elastic Net LightGBM / XGBoost / CatBoost 训练期先验或均值 多尺度动量与风险缩放 隐马尔可夫模型 / 状态空间滤波 训练折 PCA / 自编码器 时间折外 Stacking"
+    },
+    {
+      "id": "LM02",
+      "split": "MA",
+      "core": "mf_return_5 mf_mom_20 mf_vol_20 mf_gap",
+      "extra": "mf_body mf_vwap_gap mf_return_volume_corr mf_market_corr mf_market_lead_corr",
+      "external": "t 时可见的复权口径、币种和本地交易日历，含息与价格回报分别登记。",
+      "base": "零收益与训练期同跨度均值。",
+      "first": "M01",
+      "challengers": "M02 M05",
+      "fit": "个股×时点，标准化后用弹性网平方损失回归简单收益。M05 若作对照，须另定分位数的评分。",
+      "score": "RMSE 越低越好。先逐时点平均平方误差，再跨时点平均并开方。",
+      "guard": "历史特征不得使用事后复权因子回写的价格水平。拆股、分红与退市分别核对。",
+      "aux": "M06",
+      "aux_notes": "M06 趋势对照或特征变体，只使用历史量。",
+      "refs": "TIME",
+      "name": "未来个股简单收益",
+      "group": "个股表现与路径",
+      "mode": "mf",
+      "unit": "股票 × 决策时点",
+      "task": "回归",
+      "routes": "MF01",
+      "usable": "研究设计，需适配标签和训练流程",
+      "features": "mf_return_5 mf_mom_20 mf_vol_20 mf_gap mf_body mf_vwap_gap mf_return_volume_corr mf_market_corr mf_market_lead_corr",
+      "model_ids": "M01 M02 M05 M06",
+      "first_name": "Elastic Net",
+      "other_names": "M02 LightGBM / XGBoost / CatBoost、M05 分位数回归 / 分位提升树",
+      "inputs": "短窗口累计方向，反映延续或反转的待验信号 中窗口累计动量，用于与短期方向对照 剔除均值后的每期历史波动 开盘或相邻两根间的跳空 本期内的净变动方向 收盘相对本期成交量加权均价的偏离 收益与量变的线性同步程度 个股与市场同期涨跌的同步程度 个股对上一期市场收益的滞后共变",
+      "model_names": "Elastic Net LightGBM / XGBoost / CatBoost 分位数回归 / 分位提升树 多尺度动量与风险缩放"
+    },
+    {
+      "id": "LM03",
+      "split": "MA",
+      "core": "mf_relative_5 mf_tracking_error mf_illiquidity_20 mf_value_log",
+      "extra": "mf_vol_ratio mf_relative_volume mf_flow_impact xs_illiquidity_20",
+      "external": "冻结 t 时成本预测、名义规模和安全边际。无成本模型须另登记零成本任务。",
+      "base": "同市场训练期的超阈比例。",
+      "first": "M02",
+      "challengers": "M15",
+      "fit": "个股行做二元交叉熵，输出超阈概率。M18 仅对历史折外概率作校准。",
+      "score": "Brier 越低越好，同期限按决策时点等权。",
+      "guard": "训练内估算的成本必须是该行事前预测，不能回填真实成交费。阈值等号归负类。",
+      "aux": "M18",
+      "aux_notes": "M18 仅用过去独立的概率与成熟结果作校准。",
+      "refs": "CAL",
+      "name": "超额表现能否跨过门槛",
+      "group": "个股表现与路径",
+      "mode": "mf",
+      "unit": "股票 × 决策时点",
+      "task": "分类",
+      "routes": "MF01",
+      "usable": "研究设计，需适配标签和训练流程",
+      "features": "mf_relative_5 mf_tracking_error mf_illiquidity_20 mf_value_log mf_vol_ratio mf_relative_volume mf_flow_impact xs_illiquidity_20",
+      "model_ids": "M02 M15 M18",
+      "first_name": "LightGBM / XGBoost / CatBoost",
+      "other_names": "M15 浅层 MLP",
+      "inputs": "本股五期相对市场强弱 相对基准收益的分散程度 每单位成交额对应的绝对价格变化 成交金额规模，衡量潜在容量 近期波动相对较长窗口的扩张倍数 本期成交量相对前期均量的倍数 净主动量每增加一单位对应的同期收益回归斜率 非流动性在同期可见股票池中的位置，越大表示原值越高",
+      "model_names": "LightGBM / XGBoost / CatBoost 浅层 MLP 温度缩放 / 保序回归校准"
+    },
+    {
+      "id": "LM04",
+      "split": "MB",
+      "core": "mf_relative_20 mf_residual mf_beta_20 ctx_roa",
+      "extra": "ctx_sales_yoy ctx_gross_margin ctx_trailing_yield xs_relative_5 xs_residual",
+      "external": "t 时有效行业分类、剔除本股的同行名单与权重。图模型另需当时的行业关系。",
+      "base": "每股相对表现为零。",
+      "first": "M01",
+      "challengers": "M02 M11",
+      "fit": "同业截面每股一行，弹性网拟合同业调整收益，最小化平方误差。图模型按同一时点节点回归。",
+      "score": "MAE 越低越好，先行业内平均，再对各行业和决策日等权。",
+      "guard": "同行构成和权重于 t 冻结。以同行共同结局到齐日判定成熟，不能删去后来退市的同行再重算。",
+      "aux": "",
+      "aux_notes": "",
+      "refs": "TIME",
+      "name": "行业内相对表现",
+      "group": "截面排名与相对价值",
+      "mode": "mf",
+      "unit": "股票 × 决策时点",
+      "task": "回归",
+      "routes": "MF01",
+      "usable": "研究设计，需适配标签和训练流程",
+      "features": "mf_relative_20 mf_residual mf_beta_20 ctx_roa ctx_sales_yoy ctx_gross_margin ctx_trailing_yield xs_relative_5 xs_residual",
+      "model_ids": "M01 M02 M11",
+      "first_name": "Elastic Net",
+      "other_names": "M02 LightGBM / XGBoost / CatBoost、M11 图神经网络 / 关系排序",
+      "inputs": "本股二十期相对市场强弱 按上期估计的市场回归，本期未解释的收益 近期个股对基准收益的回归敏感度 同期资产产生净利的能力 同口径收入同比变化 每单位收入贡献的毛利 过去每股盈余相对股价的收益率 近期相对强弱在同期可见股票池中的位置，越大表示原值越高 市场未解释的变动在同期可见股票池中的位置，越大表示原值越高",
+      "model_names": "Elastic Net LightGBM / XGBoost / CatBoost 图神经网络 / 关系排序"
+    },
+    {
+      "id": "LM05",
+      "split": "MB",
+      "core": "xs_relative_5 xs_mom_20 xs_vol_20 xs_volume_z",
+      "extra": "xs_return_1 xs_residual xs_drawdown_20 ctx_forward_yield",
+      "external": "各市场 t 的可选全集、同步可见时间、排名组 ID、退市与并列约定。",
+      "base": "按历史 20 期动量排序。",
+      "first": "M02",
+      "challengers": "M04 M11",
+      "fit": "同市场×截点×期限为一组，点式平方损失拟合名次百分位，每组总权重相等。M04 可对整表分布用交叉熵。",
+      "score": "逐组 Spearman 越高越好，等权汇总，另报不可排序组比例。",
+      "guard": "特征分位仅用 t 时完整可见池。未来名次只作标签，未达最小组规模或结局不全按约定暂缓，不能用未来幸存池。",
+      "aux": "M06 M16",
+      "aux_notes": "M06 趋势对照或特征变体，只使用历史量。 M16 折内降维和重建，另接下游模型。",
+      "refs": "TIME",
+      "name": "截面相对名次",
+      "group": "截面排名与相对价值",
+      "mode": "mf",
+      "unit": "股票 × 同步截面组",
+      "task": "排序",
+      "routes": "MF01",
+      "usable": "研究设计，需适配标签和训练流程",
+      "features": "xs_relative_5 xs_mom_20 xs_vol_20 xs_volume_z xs_return_1 xs_residual xs_drawdown_20 ctx_forward_yield",
+      "model_ids": "M02 M04 M11 M06 M16",
+      "first_name": "LightGBM / XGBoost / CatBoost",
+      "other_names": "M04 RankNet / ListNet、M11 图神经网络 / 关系排序",
+      "inputs": "近期相对强弱在同期可见股票池中的位置，越大表示原值越高 中期动量在同期可见股票池中的位置，越大表示原值越高 波动在同期可见股票池中的位置，越大表示原值越高 异常放量在同期可见股票池中的位置，越大表示原值越高 单期涨跌在同期可见股票池中的位置，越大表示原值越高 市场未解释的变动在同期可见股票池中的位置，越大表示原值越高 高点回撤值在同期可见股票池中的位置，越大表示原值越高 预期每股盈余相对股价的收益率",
+      "model_names": "LightGBM / XGBoost / CatBoost RankNet / ListNet 图神经网络 / 关系排序 多尺度动量与风险缩放 训练折 PCA / 自编码器"
+    },
+    {
+      "id": "LM06",
+      "split": "MB",
+      "core": "xs_relative_5 xs_mom_20 xs_illiquidity_20 xs_drawdown_20",
+      "extra": "xs_volume_z xs_residual ctx_sales_yoy ctx_roa ctx_trailing_pe ctx_forward_pe",
+      "external": "t 时组成员、固定等级数 K、增益表、评价深度 k 与组 ID。",
+      "base": "按历史相对动量排序。",
+      "first": "M03",
+      "challengers": "M04",
+      "fit": "按组连续存放个股行，使用 LambdaRank 加权配对损失。标签为 0 到 K−1 的整数，增益表覆盖全部等级。",
+      "score": "NDCG@k 越高越好，固定 k 和并列规则，各有效组等权。",
+      "guard": "分组索引随时间切分，禁止拆开一张截面。本益比只在对应盈利为正时可用，亏损者保留缺失。检查 N≥K、至少两个等级与有效理想增益，跳过理由单列。",
+      "aux": "",
+      "aux_notes": "",
+      "refs": "LGAIN",
+      "name": "多等级选股相关度",
+      "group": "截面排名与相对价值",
+      "mode": "mf",
+      "unit": "股票 × 同步截面组",
+      "task": "排序",
+      "routes": "MF01",
+      "usable": "研究设计，需适配标签和训练流程",
+      "features": "xs_relative_5 xs_mom_20 xs_illiquidity_20 xs_drawdown_20 xs_volume_z xs_residual ctx_sales_yoy ctx_roa ctx_trailing_pe ctx_forward_pe",
+      "model_ids": "M03 M04",
+      "first_name": "LambdaMART / LambdaRank",
+      "other_names": "M04 RankNet / ListNet",
+      "inputs": "近期相对强弱在同期可见股票池中的位置，越大表示原值越高 中期动量在同期可见股票池中的位置，越大表示原值越高 非流动性在同期可见股票池中的位置，越大表示原值越高 高点回撤值在同期可见股票池中的位置，越大表示原值越高 异常放量在同期可见股票池中的位置，越大表示原值越高 市场未解释的变动在同期可见股票池中的位置，越大表示原值越高 同口径收入同比变化 同期资产产生净利的能力 过去本益比，观察市场估值倍数 预期本益比，观察市场估值倍数",
+      "model_names": "LambdaMART / LambdaRank RankNet / ListNet"
+    },
+    {
+      "id": "LM07",
+      "split": "MB",
+      "core": "mf_relative_20 mf_residual mf_vol_20 ctx_roa",
+      "extra": "mf_illiquidity_20 ctx_sales_yoy ctx_trailing_yield xs_mom_20",
+      "external": "t 时可配对全集、两侧主体、方向、抽样种子及平手带 η。",
+      "base": "每对取胜概率 0.5。",
+      "first": "M04",
+      "challengers": "M15",
+      "fit": "同组两股各自输入共享打分器，以 sigmoid(分数差) 做二元交叉熵。方向随机或成对交换并将权重减半。",
+      "score": "配对对数损失越低越好，只评差值超过平手带的配对，每个截面总权重相同。",
+      "guard": "先按决策日切分，组内再造对。镜像对不可跨折。未来差值只定标签与平手，单报平手率。",
+      "aux": "",
+      "aux_notes": "",
+      "refs": "TIME",
+      "name": "两只股票谁更强",
+      "group": "截面排名与相对价值",
+      "mode": "mf",
+      "unit": "股票对 × 决策时点",
+      "task": "排序",
+      "routes": "MF01",
+      "usable": "研究设计，需适配标签和训练流程",
+      "features": "mf_relative_20 mf_residual mf_vol_20 ctx_roa mf_illiquidity_20 ctx_sales_yoy ctx_trailing_yield xs_mom_20",
+      "model_ids": "M04 M15",
+      "first_name": "RankNet / ListNet",
+      "other_names": "M15 浅层 MLP",
+      "inputs": "本股二十期相对市场强弱 按上期估计的市场回归，本期未解释的收益 剔除均值后的每期历史波动 同期资产产生净利的能力 每单位成交额对应的绝对价格变化 同口径收入同比变化 过去每股盈余相对股价的收益率 中期动量在同期可见股票池中的位置，越大表示原值越高",
+      "model_names": "RankNet / ListNet 浅层 MLP"
+    },
+    {
+      "id": "LM08",
+      "split": "MA",
+      "core": "mf_relative_5 mf_relative_20 mf_tracking_error mf_vol_ratio",
+      "extra": "mf_info_ratio mf_residual mf_market_lead_corr mf_return_ac1",
+      "external": "历史已到期的 h 期相对收益序列、风险回看长度和阈值系数 k。",
+      "base": "训练折三类频率。",
+      "first": "M02",
+      "challengers": "M15",
+      "fit": "每股每时点三类 softmax 交叉熵。保留三列概率，M18 只能接独立历史校准段。",
+      "score": "多类对数损失越低越好，按同一风险门槛版本逐时点等权。",
+      "guard": "阈值只能依赖 t 时已成熟的同跨度超额收益。历史不足或标准差为零时不设标签，不能回填未来波动。",
+      "aux": "M18 M14",
+      "aux_notes": "M18 仅用过去独立的概率与成熟结果作校准。 M14 以训练窗拟合，用过滤概率作状态分层，不能用全样本平滑。",
+      "refs": "CAL",
+      "name": "按历史风险划分相对涨跌",
+      "group": "个股表现与路径",
+      "mode": "mf",
+      "unit": "股票 × 决策时点",
+      "task": "分类",
+      "routes": "MF04",
+      "usable": "研究设计，需适配标签和训练流程",
+      "features": "mf_relative_5 mf_relative_20 mf_tracking_error mf_vol_ratio mf_info_ratio mf_residual mf_market_lead_corr mf_return_ac1",
+      "model_ids": "M02 M15 M18 M14",
+      "first_name": "LightGBM / XGBoost / CatBoost",
+      "other_names": "M15 浅层 MLP",
+      "inputs": "本股五期相对市场强弱 本股二十期相对市场强弱 相对基准收益的分散程度 近期波动相对较长窗口的扩张倍数 单位跟踪风险对应的历史平均相对收益 按上期估计的市场回归，本期未解释的收益 个股对上一期市场收益的滞后共变 收益延续或交替的历史线性相关",
+      "model_names": "LightGBM / XGBoost / CatBoost 浅层 MLP 温度缩放 / 保序回归校准 隐马尔可夫模型 / 状态空间滤波"
+    },
+    {
+      "id": "LM09",
+      "split": "MA",
+      "core": "mf_trend_20 mf_trend_r2_20 mf_efficiency_10 mf_gain_share_14",
+      "extra": "mf_ema_spread mf_return_ac1 mf_vr_5 mf_sign_entropy mf_low_freq_share",
+      "external": "历史路径与未来完整等间隔收盘网格，明确 h≥2 和零分母状态。",
+      "base": "历史同长度有方向的趋势效率延续。",
+      "first": "M02",
+      "challengers": "M15",
+      "fit": "每条价格路径只生成一个目标，M02 用绝对损失回归，输出限制在负一至一。M15 可用 tanh。",
+      "score": "MAE 越低越好，只在分母非零且路径完整的窗口内逐时点等权。",
+      "guard": "历史 mf_efficiency_10 为无方向幅度。当前方向来源于 t 及以前的价格，不可用待预测路径确定符号。",
+      "aux": "M06",
+      "aux_notes": "M06 趋势对照或特征变体，只使用历史量。",
+      "refs": "TIME",
+      "name": "有方向的趋势效率",
+      "group": "个股表现与路径",
+      "mode": "mf",
+      "unit": "股票 × 决策时点",
+      "task": "回归",
+      "routes": "MF04",
+      "usable": "研究设计，需适配标签和训练流程",
+      "features": "mf_trend_20 mf_trend_r2_20 mf_efficiency_10 mf_gain_share_14 mf_ema_spread mf_return_ac1 mf_vr_5 mf_sign_entropy mf_low_freq_share",
+      "model_ids": "M02 M15 M06",
+      "first_name": "LightGBM / XGBoost / CatBoost",
+      "other_names": "M15 浅层 MLP",
+      "inputs": "中期线性趋势的方向及斜率 价格路径接近直线的程度，不区分涨跌 净位移相对总路程，越低说明往返越多 正向位移占全部涨跌路程的比例 快慢均线的相对分离程度 收益延续或交替的历史线性相关 跨尺度方差相对单期缩放，描述延续或反转结构 涨跌平三类出现频率的均匀程度 收益中 10 与 20 期慢变成分的相对能量",
+      "model_names": "LightGBM / XGBoost / CatBoost 浅层 MLP 多尺度动量与风险缩放"
+    },
+    {
+      "id": "LM10",
+      "split": "MA",
+      "core": "mf_acceleration mf_fit_speed_7 mf_fit_accel_7 mf_deviation_20 mf_channel_position",
+      "extra": "mf_return_1 mf_jerk mf_wick_imbalance mf_volume_accel mf_flow_change mf_rotation mf_joint_shock",
+      "external": "预先固定历史方向窗 w、入样下限 κ、反向幅度 δ。",
+      "base": "按原有趋势方向分层的训练反转率。",
+      "first": "M02",
+      "challengers": "M15",
+      "fit": "每个已满足历史趋势门槛的截点一行，历史方向另作输入。二元交叉熵预测反转概率。",
+      "score": "Brier 越低越好，先按时点平均，再分原趋势方向等权汇总。",
+      "guard": "只凭过去方向与强度决定入样。不得选取未来确认的峰谷反推样本起点，分报未入样比例。",
+      "aux": "M14 M18",
+      "aux_notes": "M14 以训练窗拟合，用过滤概率作状态分层，不能用全样本平滑。 M18 仅用过去独立的概率与成熟结果作校准。",
+      "refs": "CAL",
+      "name": "既有趋势是否显著反向",
+      "group": "个股表现与路径",
+      "mode": "mf",
+      "unit": "股票 × 决策时点",
+      "task": "分类",
+      "routes": "MF04",
+      "usable": "研究设计，需适配标签和训练流程",
+      "features": "mf_acceleration mf_fit_speed_7 mf_fit_accel_7 mf_deviation_20 mf_channel_position mf_return_1 mf_jerk mf_wick_imbalance mf_volume_accel mf_flow_change mf_rotation mf_joint_shock",
+      "model_ids": "M02 M15 M14 M18",
+      "first_name": "LightGBM / XGBoost / CatBoost",
+      "other_names": "M15 浅层 MLP",
+      "inputs": "本期涨速相对上期的变化，负值也可能仍在上涨 尾端平滑速度，比单期差分更重视连续走势 尾端平滑加速度，观察涨跌是否在加速 当前价格偏离前窗口中心的幅度 对前通道位置，大于 1 为上破，小于 0 为下破 最近一期对数价格速度，正值仅说明已上涨 加速度改变的快慢，描述局部拐点 上下影线相对长度之差，正值上影更长 量能增长是否加速 主动方向相对上一期的增减 收益与量变二维向量的有向面积，正值为逆时针 当前三维价量与主买状态相对过去协方差的异常距离",
+      "model_names": "LightGBM / XGBoost / CatBoost 浅层 MLP 隐马尔可夫模型 / 状态空间滤波 温度缩放 / 保序回归校准"
+    },
+    {
+      "id": "LM11",
+      "split": "MA",
+      "core": "mf_fit_speed_7 mf_gain_share_14 mf_close_location mf_relative_volume",
+      "extra": "mf_volume_speed mf_buy_speed mf_buy_accel mf_flow_5 mf_flow_alignment",
+      "external": "预登记价格节点与持有期限，未来路径仅用于计算有利幅度。",
+      "base": "训练期同窗有利幅度中位数。",
+      "first": "M02",
+      "challengers": "M05 M12",
+      "fit": "一股一窗，用绝对损失估计非负条件中位数。若要预测均值需另用平方损失，跨模型比较时保持同一估计量。",
+      "score": "MAE 越低越好，同期限决策截点等权。",
+      "guard": "加入起点以保证幅度非负。不得提前在暂时最高点结算，缺途中节点时不将已见峰值当最终峰值。",
+      "aux": "",
+      "aux_notes": "",
+      "refs": "TIME",
+      "name": "最大有利幅度 MFE",
+      "group": "个股表现与路径",
+      "mode": "mf",
+      "unit": "股票 × 决策时点",
+      "task": "回归",
+      "routes": "MF04",
+      "usable": "研究设计，需适配标签和训练流程",
+      "features": "mf_fit_speed_7 mf_gain_share_14 mf_close_location mf_relative_volume mf_volume_speed mf_buy_speed mf_buy_accel mf_flow_5 mf_flow_alignment",
+      "model_ids": "M02 M05 M12",
+      "first_name": "LightGBM / XGBoost / CatBoost",
+      "other_names": "M05 分位数回归 / 分位提升树、M12 Temporal Fusion Transformer",
+      "inputs": "尾端平滑速度，比单期差分更重视连续走势 正向位移占全部涨跌路程的比例 收盘靠近高端为正、低端为负 本期成交量相对前期均量的倍数 每期成交量的对数变化速度 主动买量的变化速度 主动买量变化是否在加速 按成交量聚合的主动方向 价涨与净买、价跌与净卖同向时为正",
+      "model_names": "LightGBM / XGBoost / CatBoost 分位数回归 / 分位提升树 Temporal Fusion Transformer"
+    },
+    {
+      "id": "LM12",
+      "split": "MA",
+      "core": "mf_drawdown_20 mf_true_range_14 mf_down_share mf_left_tail_20",
+      "extra": "mf_range mf_range_z mf_sell_speed mf_sell_accel mf_flow_lead_corr",
+      "external": "固定未来收盘网格和预设不利幅度分位水平，如 0.90。",
+      "base": "训练期同窗不利幅度经验 90% 分位。",
+      "first": "M05",
+      "challengers": "M02 M12",
+      "fit": "每窗以实际最大不利幅度为目标，按预设 α 用 pinball 损失。比较模型都需输出相同分位。",
+      "score": "90% 分位示例用 α=0.90 的 pinball，越低越好，逐时点等权。",
+      "guard": "极值以未来起点为基准，只能计算在 Y 里。区分最大不利幅度与平均绝对误差，不把未来窗口分位拟成单行真值。",
+      "aux": "",
+      "aux_notes": "",
+      "refs": "LQ",
+      "name": "最大不利幅度 MAE",
+      "group": "个股表现与路径",
+      "mode": "mf",
+      "unit": "股票 × 决策时点",
+      "task": "回归",
+      "routes": "MF05",
+      "usable": "研究设计，需适配标签和训练流程",
+      "features": "mf_drawdown_20 mf_true_range_14 mf_down_share mf_left_tail_20 mf_range mf_range_z mf_sell_speed mf_sell_accel mf_flow_lead_corr",
+      "model_ids": "M05 M02 M12",
+      "first_name": "分位数回归 / 分位提升树",
+      "other_names": "M02 LightGBM / XGBoost / CatBoost、M12 Temporal Fusion Transformer",
+      "inputs": "从近期最高收盘回落的幅度 含跳空的平均真实波幅相对当前价 向下变动对总平方变动的贡献 样本内最差一成收益的平均值 期内最高与最低价的相对跨度 本期振幅相对过去是否异常扩大 主动卖量的变化速度 主动卖量变化是否在加速 前期买卖压力与随后一期收益的历史关系",
+      "model_names": "分位数回归 / 分位提升树 LightGBM / XGBoost / CatBoost Temporal Fusion Transformer"
+    },
+    {
+      "id": "LM13",
+      "split": "MA",
+      "core": "mf_drawdown_20 mf_peak_age_20 mf_true_range_14 mf_vol_ratio",
+      "extra": "mf_range mf_largest_move_share mf_skew_20 mf_illiquidity_20 xs_drawdown_20",
+      "external": "未来按原时序保留的完整路径及事前约定的停牌处理。",
+      "base": "过去同长度窗口最大回撤。",
+      "first": "M02",
+      "challengers": "M05",
+      "fit": "一股一窗，M02 用绝对误差学习回撤中位数并限于零至一。M05 取中位数比较，高分位另立任务。",
+      "score": "平均绝对误差越低越好，按时点等权。",
+      "guard": "逐节点先算截至该节点的峰值再算跌幅。不得用后来的峰值匹配更早低点，历史距峰值跌幅也不等同历史最大回撤。",
+      "aux": "",
+      "aux_notes": "",
+      "refs": "TIME",
+      "name": "窗口最大回撤 MDD",
+      "group": "个股表现与路径",
+      "mode": "mf",
+      "unit": "股票 × 决策时点",
+      "task": "回归",
+      "routes": "MF05",
+      "usable": "研究设计，需适配标签和训练流程",
+      "features": "mf_drawdown_20 mf_peak_age_20 mf_true_range_14 mf_vol_ratio mf_range mf_largest_move_share mf_skew_20 mf_illiquidity_20 xs_drawdown_20",
+      "model_ids": "M02 M05",
+      "first_name": "LightGBM / XGBoost / CatBoost",
+      "other_names": "M05 分位数回归 / 分位提升树",
+      "inputs": "从近期最高收盘回落的幅度 距离上次收盘高点已有多久 含跳空的平均真实波幅相对当前价 近期波动相对较长窗口的扩张倍数 期内最高与最低价的相对跨度 单次最大冲击占平方变动的比重 收益分布左右尾不对称程度 每单位成交额对应的绝对价格变化 高点回撤值在同期可见股票池中的位置，越大表示原值越高",
+      "model_names": "LightGBM / XGBoost / CatBoost 分位数回归 / 分位提升树"
+    },
+    {
+      "id": "LM14",
+      "split": "MA",
+      "core": "mf_true_range_14 mf_vol_20 mf_vol_ratio mf_flow_5",
+      "extra": "mf_close_location mf_channel_position mf_shock_z mf_flow_z mf_flow_alignment",
+      "external": "预设上下障碍、期限和首触判定网格。仅在改用日内高低价时需要先后序列。",
+      "base": "训练期上、下、到期三类比例。",
+      "first": "M02",
+      "challengers": "M15",
+      "fit": "一个起点一个首触类别，训练三分类交叉熵，输出三项概率。",
+      "score": "对数损失越低越好，按完整起始批次的决策时点等权。",
+      "guard": "验证前尽量按最长到期日整批净化，避免只留下早触样本。双触顺序未知和窗口断流均不得归作到期。",
+      "aux": "",
+      "aux_notes": "",
+      "refs": "CAL",
+      "name": "先触上界、下界或到期",
+      "group": "个股表现与路径",
+      "mode": "mf",
+      "unit": "股票 × 决策时点",
+      "task": "分类",
+      "routes": "MF04",
+      "usable": "研究设计，需适配标签和训练流程",
+      "features": "mf_true_range_14 mf_vol_20 mf_vol_ratio mf_flow_5 mf_close_location mf_channel_position mf_shock_z mf_flow_z mf_flow_alignment",
+      "model_ids": "M02 M15",
+      "first_name": "LightGBM / XGBoost / CatBoost",
+      "other_names": "M15 浅层 MLP",
+      "inputs": "含跳空的平均真实波幅相对当前价 剔除均值后的每期历史波动 近期波动相对较长窗口的扩张倍数 按成交量聚合的主动方向 收盘靠近高端为正、低端为负 对前通道位置，大于 1 为上破，小于 0 为下破 本期相对前期波动尺度的收益冲击 主买减主卖的净流量冲击 价涨与净买、价跌与净卖同向时为正",
+      "model_names": "LightGBM / XGBoost / CatBoost 浅层 MLP"
+    },
+    {
+      "id": "LM15",
+      "split": "MA",
+      "core": "mf_drawdown_20 mf_peak_age_20 mf_down_share mf_risk_ac1",
+      "extra": "mf_trend_r2_20 mf_gain_share_14 mf_channel_position mf_vr_5 mf_sign_entropy",
+      "external": "预设回撤深度 d、等距观察网格与缺口规则。",
+      "base": "历史同窗深度超限占比的中位数。",
+      "first": "M02",
+      "challengers": "M15",
+      "fit": "一条路径一行。绝对误差回归持续占比，输出限制在零至一。M15 可接有界输出。",
+      "score": "平均绝对误差越低越好，按时点等权，按期限分报。",
+      "guard": "同一窗口各节点不可当作独立行，节点缺失不得缩短分母。与按真实秒数加权的任务分开。",
+      "aux": "",
+      "aux_notes": "",
+      "refs": "TIME",
+      "name": "处于回撤状态的时间占比",
+      "group": "个股表现与路径",
+      "mode": "mf",
+      "unit": "股票 × 决策时点",
+      "task": "回归",
+      "routes": "MF05",
+      "usable": "研究设计，需适配标签和训练流程",
+      "features": "mf_drawdown_20 mf_peak_age_20 mf_down_share mf_risk_ac1 mf_trend_r2_20 mf_gain_share_14 mf_channel_position mf_vr_5 mf_sign_entropy",
+      "model_ids": "M02 M15",
+      "first_name": "LightGBM / XGBoost / CatBoost",
+      "other_names": "M15 浅层 MLP",
+      "inputs": "从近期最高收盘回落的幅度 距离上次收盘高点已有多久 向下变动对总平方变动的贡献 大幅波动是否倾向聚集 价格路径接近直线的程度，不区分涨跌 正向位移占全部涨跌路程的比例 对前通道位置，大于 1 为上破，小于 0 为下破 跨尺度方差相对单期缩放，描述延续或反转结构 涨跌平三类出现频率的均匀程度",
+      "model_names": "LightGBM / XGBoost / CatBoost 浅层 MLP"
+    },
+    {
+      "id": "LM16",
+      "split": "MA",
+      "core": "mf_rv_20 mf_vol_ratio mf_risk_ac1",
+      "extra": "mf_bv_20 mf_parkinson_20 mf_rogers_satchell_20 mf_risk_volume_corr mf_effective_dim",
+      "external": "截至 t 的已实现方差短中长滞后值、采样频率和隔夜处理。HAR 如需 22 日均值，须提供 22 个已完结日的相同网格 RV。20 根收益窗口不能替用。",
+      "base": "过去 h 期同网格已实现方差。",
+      "first": "M13",
+      "challengers": "M02 M12",
+      "fit": "每窗一行，用 HAR-RV 的多尺度滞后线性回归拟合未来方差，平方损失并设事前正下限。M12 分位输出单独评分。GARCH 若只给日创新方差，先按目标网格汇总 Σⱼ₌₁…ₕ Eₜ[σ²ₑ₊ⱼ+μ²ₑ₊ⱼ]，零均值须明确。排除 t 至 e。此量是预期平方收益和，不能直接视为简单收益波动或尾损。",
+      "score": "QLIKE 即 ln(v̂)+Y/v̂ 越低越好，正预测、同网格逐时点等权。",
+      "guard": "日内未收盘时不能输入全天方差。GARCH 多步对照只累计与 Y 一致的未来增量，跳过 t 至 e 的区间。",
+      "aux": "M14",
+      "aux_notes": "M14 以训练窗拟合，用过滤概率作状态分层，不能用全样本平滑。",
+      "refs": "TIME",
+      "name": "未来已实现方差",
+      "group": "个股表现与路径",
+      "mode": "mf",
+      "unit": "股票 × 决策时点",
+      "task": "波动",
+      "routes": "MF05",
+      "usable": "研究设计，需适配标签和训练流程",
+      "features": "mf_rv_20 mf_vol_ratio mf_risk_ac1 mf_bv_20 mf_parkinson_20 mf_rogers_satchell_20 mf_risk_volume_corr mf_effective_dim",
+      "model_ids": "M13 M02 M12 M14",
+      "first_name": "HAR-RV / GARCH",
+      "other_names": "M02 LightGBM / XGBoost / CatBoost、M12 Temporal Fusion Transformer",
+      "inputs": "历史累计平方变动，包含趋势及跳跃 近期波动相对较长窗口的扩张倍数 大幅波动是否倾向聚集 相邻绝对收益乘积估计的连续波动分量 由高低极差提取的每期波动 兼顾漂移的期内高低开收波动估计 大幅价格变动与放量的共现程度 三维相关矩阵的参与率，接近 1 时共线更强",
+      "model_names": "HAR-RV / GARCH LightGBM / XGBoost / CatBoost Temporal Fusion Transformer 隐马尔可夫模型 / 状态空间滤波"
+    },
+    {
+      "id": "LM17",
+      "split": "MA",
+      "core": "mf_rv_20 mf_down_share mf_left_tail_20 mf_skew_20",
+      "extra": "mf_vol_ratio mf_risk_volume_corr mf_sell_speed mf_flow_z mf_risk_ac1",
+      "external": "t 前同网格负向半方差序列、收益方向和连续观测标记。",
+      "base": "过去同长度负向半方差。",
+      "first": "M02",
+      "challengers": "M13",
+      "fit": "每股一窗，M02 平方损失预测非负均值并设固定正下限。M13 可分解正负历史方差输入。",
+      "score": "QLIKE 越低越好，所有完整窗口按时点等权，保留真实零。",
+      "guard": "下跌占比与半方差量纲不同。符号只从对应节点收益得到，负向波动历史只能截至 t。",
+      "aux": "",
+      "aux_notes": "",
+      "refs": "TIME",
+      "name": "未来下行半方差",
+      "group": "个股表现与路径",
+      "mode": "mf",
+      "unit": "股票 × 决策时点",
+      "task": "波动",
+      "routes": "MF05",
+      "usable": "研究设计，需适配标签和训练流程",
+      "features": "mf_rv_20 mf_down_share mf_left_tail_20 mf_skew_20 mf_vol_ratio mf_risk_volume_corr mf_sell_speed mf_flow_z mf_risk_ac1",
+      "model_ids": "M02 M13",
+      "first_name": "LightGBM / XGBoost / CatBoost",
+      "other_names": "M13 HAR-RV / GARCH",
+      "inputs": "历史累计平方变动，包含趋势及跳跃 向下变动对总平方变动的贡献 样本内最差一成收益的平均值 收益分布左右尾不对称程度 近期波动相对较长窗口的扩张倍数 大幅价格变动与放量的共现程度 主动卖量的变化速度 主买减主卖的净流量冲击 大幅波动是否倾向聚集",
+      "model_names": "LightGBM / XGBoost / CatBoost HAR-RV / GARCH"
+    },
+    {
+      "id": "LM18",
+      "split": "MA",
+      "core": "mf_rv_20 mf_largest_move_share mf_bv_20 mf_shock_z",
+      "extra": "mf_range_z mf_volume_hhi mf_pc1_share mf_effective_dim mf_joint_shock",
+      "external": "事前定下足够密集的连续细网格、时段边界、最小可用品质和采样频率。",
+      "base": "训练折同频代理均值及零预测。",
+      "first": "M02",
+      "challengers": "M13",
+      "fit": "窗口行先以交叉熵预测非零概率，再对真实正值用平方损失拟合条件均值，两者相乘得到幅度均值。",
+      "score": "均方误差越低越好，含零的完整窗口按时点等权。",
+      "guard": "只能用 t 前同频特征，未来 RV 与 BV 仅构成标签。剔除跨隔夜、停牌和稀疏网格，正值过少时暂缓第二阶段。",
+      "aux": "",
+      "aux_notes": "",
+      "refs": "TIME",
+      "name": "跳跃变异代理",
+      "group": "个股表现与路径",
+      "mode": "mf",
+      "unit": "股票 × 决策时点",
+      "task": "波动",
+      "routes": "MF05",
+      "usable": "研究设计，需适配标签和训练流程",
+      "features": "mf_rv_20 mf_largest_move_share mf_bv_20 mf_shock_z mf_range_z mf_volume_hhi mf_pc1_share mf_effective_dim mf_joint_shock",
+      "model_ids": "M02 M13",
+      "first_name": "LightGBM / XGBoost / CatBoost",
+      "other_names": "M13 HAR-RV / GARCH",
+      "inputs": "历史累计平方变动，包含趋势及跳跃 单次最大冲击占平方变动的比重 相邻绝对收益乘积估计的连续波动分量 本期相对前期波动尺度的收益冲击 本期振幅相对过去是否异常扩大 成交量在时间上的集中程度 收益、量变、主动方向共同第一主轴的方差占比 三维相关矩阵的参与率，接近 1 时共线更强 当前三维价量与主买状态相对过去协方差的异常距离",
+      "model_names": "LightGBM / XGBoost / CatBoost HAR-RV / GARCH"
+    },
+    {
+      "id": "LM19",
+      "split": "MA",
+      "core": "mf_relative_5 mf_tracking_error mf_vol_20 mf_left_tail_20",
+      "extra": "mf_vol_ratio mf_skew_20 mf_illiquidity_20 mf_residual xs_vol_20",
+      "external": "可见基准与事前固定的分位水平集、权重和跨度，TFT 需要历史序列及已知日历。",
+      "base": "成熟训练超额收益的对应经验分位。",
+      "first": "M05",
+      "challengers": "M02 M12",
+      "fit": "每股以真实超额收益监督各分位输出，分别最小化 pinball。M12 只对成熟的期限计算损失。",
+      "score": "各 α 的 pinball 越低越好，先按时点再按预设分位权重平均。",
+      "guard": "避免用全样本分位当每行真值。分位交叉的处理在内层固定。重叠持有窗及多个期限不能分散进不同折。",
+      "aux": "",
+      "aux_notes": "",
+      "refs": "LQ",
+      "name": "未来超额收益的条件分位数",
+      "group": "个股表现与路径",
+      "mode": "mf",
+      "unit": "股票 × 决策时点",
+      "task": "分位数",
+      "routes": "MF05",
+      "usable": "研究设计，需适配标签和训练流程",
+      "features": "mf_relative_5 mf_tracking_error mf_vol_20 mf_left_tail_20 mf_vol_ratio mf_skew_20 mf_illiquidity_20 mf_residual xs_vol_20",
+      "model_ids": "M05 M02 M12",
+      "first_name": "分位数回归 / 分位提升树",
+      "other_names": "M02 LightGBM / XGBoost / CatBoost、M12 Temporal Fusion Transformer",
+      "inputs": "本股五期相对市场强弱 相对基准收益的分散程度 剔除均值后的每期历史波动 样本内最差一成收益的平均值 近期波动相对较长窗口的扩张倍数 收益分布左右尾不对称程度 每单位成交额对应的绝对价格变化 按上期估计的市场回归，本期未解释的收益 波动在同期可见股票池中的位置，越大表示原值越高",
+      "model_names": "分位数回归 / 分位提升树 LightGBM / XGBoost / CatBoost Temporal Fusion Transformer"
+    },
+    {
+      "id": "LM20",
+      "split": "MA",
+      "core": "mf_left_tail_20 mf_down_share mf_tracking_error mf_illiquidity_20",
+      "extra": "mf_largest_move_share mf_skew_20 mf_shock_z mf_residual xs_vol_20",
+      "external": "先定尾部水平、联合评分函数、定义域、尾部有效样本下限与收益记号。",
+      "base": "训练期历史分位及对应左尾积分。",
+      "first": "M05",
+      "challengers": "M15",
+      "fit": "每行真实超额收益监督稠密左尾分位，pinball 拟合后单调化并按分位区间加权积分估计 ES。M15 可改双头并限制 ES≤q。",
+      "score": "Fissler–Ziegel 联合评分越低越好，按时点等权。事前固定适配收益左尾记号和定义域的版本。",
+      "guard": "只在成熟训练样本定尾部尺度。不按未来亏损筛样本，极端观测不足时暂停，不能只报尾部子集误差。",
+      "aux": "",
+      "aux_notes": "",
+      "refs": "LES LQ",
+      "name": "左尾均值与分位数联合目标",
+      "group": "个股表现与路径",
+      "mode": "mf",
+      "unit": "股票 × 决策时点",
+      "task": "分位数",
+      "routes": "MF05",
+      "usable": "研究设计，需适配标签和训练流程",
+      "features": "mf_left_tail_20 mf_down_share mf_tracking_error mf_illiquidity_20 mf_largest_move_share mf_skew_20 mf_shock_z mf_residual xs_vol_20",
+      "model_ids": "M05 M15",
+      "first_name": "分位数回归 / 分位提升树",
+      "other_names": "M15 浅层 MLP",
+      "inputs": "样本内最差一成收益的平均值 向下变动对总平方变动的贡献 相对基准收益的分散程度 每单位成交额对应的绝对价格变化 单次最大冲击占平方变动的比重 收益分布左右尾不对称程度 本期相对前期波动尺度的收益冲击 按上期估计的市场回归，本期未解释的收益 波动在同期可见股票池中的位置，越大表示原值越高",
+      "model_names": "分位数回归 / 分位提升树 浅层 MLP"
+    },
+    {
+      "id": "LM21",
+      "split": "MB",
+      "core": "mf_residual mf_beta_20 mf_market_corr mf_market_lead_corr",
+      "extra": "mf_relative_5 mf_tracking_error xs_residual mf_return_ac1",
+      "external": "历史市场行业因子和点时成员、截至 t 的暴露与截距版本，M08 另需历史截面矩阵。",
+      "base": "未来累计残差为零。",
+      "first": "M01",
+      "challengers": "M07 M08",
+      "fit": "每股×时点，冻结因子回归后产生累计残差标签，用弹性网平方损失回归。M08 的投影在训练窗内估计。M07 仅作均值回复机制对照。若要同表评分，先对同一残差水平定义从 t 到 e、f 的联合预测并核实差值同义。半衰期无收益方向。",
+      "score": "残差 MAE 越低越好，各有效截点等权，另核对残余因子暴露。",
+      "guard": "每行暴露仅用当时以前资料。未来因子只用于算 Y，因子发布较晚须延迟成熟。不得使用全段 PCA 或全段行业分类。",
+      "aux": "M16",
+      "aux_notes": "M16 折内降维和重建，另接下游模型。",
+      "refs": "TIME",
+      "name": "冻结因子暴露后的累计残差",
+      "group": "截面排名与相对价值",
+      "mode": "mf",
+      "unit": "股票 × 决策时点",
+      "task": "回归",
+      "routes": "MF06",
+      "usable": "研究设计，需适配标签和训练流程",
+      "features": "mf_residual mf_beta_20 mf_market_corr mf_market_lead_corr mf_relative_5 mf_tracking_error xs_residual mf_return_ac1",
+      "model_ids": "M01 M07 M08 M16",
+      "first_name": "Elastic Net",
+      "other_names": "M07 滚动因子回归 + OU、M08 PCA 残差 + 时序网络",
+      "inputs": "按上期估计的市场回归，本期未解释的收益 近期个股对基准收益的回归敏感度 个股与市场同期涨跌的同步程度 个股对上一期市场收益的滞后共变 本股五期相对市场强弱 相对基准收益的分散程度 市场未解释的变动在同期可见股票池中的位置，越大表示原值越高 收益延续或交替的历史线性相关",
+      "model_names": "Elastic Net 滚动因子回归 + OU PCA 残差 + 时序网络 训练折 PCA / 自编码器"
+    },
+    {
+      "id": "LM22",
+      "split": "MB",
+      "core": "mf_deviation_20 mf_beta_20 mf_residual mf_tracking_error",
+      "extra": "mf_trend_20 mf_vol_20 mf_vwap_gap_20 mf_market_corr",
+      "external": "事前冻结配对名单、训练历史价差、两腿同步价格、对冲系数与标准化尺度。",
+      "base": "价差距离不变。",
+      "first": "M07",
+      "challengers": "M02",
+      "fit": "每对一行，输入两腿历史及当下价差。M07 以历史转移似然估 OU 参数，从 t 联合预测 e 与 f 的绝对距离差。M02 平方损失作非线性对照。",
+      "score": "幅度均方误差越低越好，先对同截点的配对平均再等权汇总。",
+      "guard": "只在训练窗筛配对、检验均值回复。禁止把尚未发生的 zₑ 作为初始状态，双腿和共享标的按同步时点分组。",
+      "aux": "",
+      "aux_notes": "",
+      "refs": "TIME",
+      "name": "配对价差收敛幅度",
+      "group": "截面排名与相对价值",
+      "mode": "mf",
+      "unit": "股票对 × 决策时点",
+      "task": "回归",
+      "routes": "MF06",
+      "usable": "研究设计，需适配标签和训练流程",
+      "features": "mf_deviation_20 mf_beta_20 mf_residual mf_tracking_error mf_trend_20 mf_vol_20 mf_vwap_gap_20 mf_market_corr",
+      "model_ids": "M07 M02",
+      "first_name": "滚动因子回归 + OU",
+      "other_names": "M02 LightGBM / XGBoost / CatBoost",
+      "inputs": "当前价格偏离前窗口中心的幅度 近期个股对基准收益的回归敏感度 按上期估计的市场回归，本期未解释的收益 相对基准收益的分散程度 中期线性趋势的方向及斜率 剔除均值后的每期历史波动 收盘相对过去二十期成交重心的距离 个股与市场同期涨跌的同步程度",
+      "model_names": "滚动因子回归 + OU LightGBM / XGBoost / CatBoost"
+    },
+    {
+      "id": "LM23",
+      "split": "MA",
+      "core": "mf_relative_5 mf_relative_20 mf_info_ratio mf_gain_share_14",
+      "extra": "mf_efficiency_10 mf_signed_share_20 mf_flow_return_corr mf_return_ac1 mf_sign_entropy",
+      "external": "同一标的与基准的完整同步节点、固定 h 和平手规则。",
+      "base": "过去 h 期的逐期跑赢比例。",
+      "first": "M02",
+      "challengers": "M15",
+      "fit": "每窗一个比例，绝对损失拟合条件中位数，输出限制在零至一。M15 采用有界输出。",
+      "score": "比例 MAE 越低越好，同期限逐时点等权。",
+      "guard": "未来每个节点只参与 Y，平手计入分母。不得把重叠路径节点当作互相独立的分类样本。",
+      "aux": "",
+      "aux_notes": "",
+      "refs": "TIME",
+      "name": "扣除基准后的方向持续率",
+      "group": "个股表现与路径",
+      "mode": "mf",
+      "unit": "股票 × 决策时点",
+      "task": "回归",
+      "routes": "MF04",
+      "usable": "研究设计，需适配标签和训练流程",
+      "features": "mf_relative_5 mf_relative_20 mf_info_ratio mf_gain_share_14 mf_efficiency_10 mf_signed_share_20 mf_flow_return_corr mf_return_ac1 mf_sign_entropy",
+      "model_ids": "M02 M15",
+      "first_name": "LightGBM / XGBoost / CatBoost",
+      "other_names": "M15 浅层 MLP",
+      "inputs": "本股五期相对市场强弱 本股二十期相对市场强弱 单位跟踪风险对应的历史平均相对收益 正向位移占全部涨跌路程的比例 净位移相对总路程，越低说明往返越多 上涨期量减下跌期量占比 成交方向与价格方向同步程度 收益延续或交替的历史线性相关 涨跌平三类出现频率的均匀程度",
+      "model_names": "LightGBM / XGBoost / CatBoost 浅层 MLP"
+    },
+    {
+      "id": "LM24",
+      "split": "MA",
+      "core": "mf_value_log mf_volume_z mf_relative_volume mf_volume_cv",
+      "extra": "mf_volume_speed mf_volume_accel mf_volume_hhi mf_vwap_gap mf_illiquidity_20 mf_risk_volume_corr",
+      "external": "t 前相同日历时段的成交金额基准、盘别、币种和市场状态。",
+      "base": "常态金额对应的 ln 2。",
+      "first": "M02",
+      "challengers": "M05 M12",
+      "fit": "每股×时段一行，M02 对金额比的对数变换做绝对误差回归。M05、M12 可比较条件中位数，低分位另评。",
+      "score": "对数尺度 MAE 越低越好，按同频截点等权。",
+      "guard": "历史季节基准只取 t 前完整对应时段。当前尚未结束的全天成交额不可见。零成交、停牌与漏报分开。",
+      "aux": "",
+      "aux_notes": "",
+      "refs": "TIME",
+      "name": "未来成交金额相对常态",
+      "group": "个股表现与路径",
+      "mode": "mf",
+      "unit": "股票 × 决策时点",
+      "task": "回归",
+      "routes": "MF05",
+      "usable": "研究设计，需适配标签和训练流程",
+      "features": "mf_value_log mf_volume_z mf_relative_volume mf_volume_cv mf_volume_speed mf_volume_accel mf_volume_hhi mf_vwap_gap mf_illiquidity_20 mf_risk_volume_corr",
+      "model_ids": "M02 M05 M12",
+      "first_name": "LightGBM / XGBoost / CatBoost",
+      "other_names": "M05 分位数回归 / 分位提升树、M12 Temporal Fusion Transformer",
+      "inputs": "成交金额规模，衡量潜在容量 本期量能相对前窗口的异常程度 本期成交量相对前期均量的倍数 短期成交量的相对不稳定程度 每期成交量的对数变化速度 量能增长是否加速 成交量在时间上的集中程度 收盘相对本期成交量加权均价的偏离 每单位成交额对应的绝对价格变化 大幅价格变动与放量的共现程度",
+      "model_names": "LightGBM / XGBoost / CatBoost 分位数回归 / 分位提升树 Temporal Fusion Transformer"
+    },
+    {
+      "id": "LM31",
+      "split": "MC",
+      "core": "ctx_sales_yoy ctx_gross_margin ctx_op_margin ctx_fund_age",
+      "extra": "ctx_roa ctx_forward_yield ctx_attention ctx_attention_change",
+      "external": "首发月营收或单季收入的历史版本、目标财期和去年同口径同期收入。",
+      "base": "最近一次已披露的同比增速延续。",
+      "first": "M02",
+      "challengers": "M12",
+      "fit": "公司×目标期一行，M02 用绝对损失回归百分数，M12 以已披露时间序列预测中位数等分位。",
+      "score": "营收同比误差按百分点计，MAE 越低越好，按披露批次等权。",
+      "guard": "只输入 t 前已披露历史期。相同公司与目标期的多截点、版本同折。台股月度与美股季度分开，不得拆季造月。",
+      "aux": "",
+      "aux_notes": "",
+      "refs": "TIME",
+      "name": "下次披露的营收同比",
+      "group": "经营结果与财报预期",
+      "mode": "mf",
+      "unit": "公司 × 目标报告期 × 决策时点",
+      "task": "回归",
+      "routes": "MF02",
+      "usable": "研究设计，需适配标签和训练流程",
+      "features": "ctx_sales_yoy ctx_gross_margin ctx_op_margin ctx_fund_age ctx_roa ctx_forward_yield ctx_attention ctx_attention_change",
+      "model_ids": "M02 M12",
+      "first_name": "LightGBM / XGBoost / CatBoost",
+      "other_names": "M12 Temporal Fusion Transformer",
+      "inputs": "同口径收入同比变化 每单位收入贡献的毛利 营业利益相对收入的比例 当前财务快照可用后经过的时间 同期资产产生净利的能力 预期每股盈余相对股价的收益率 去重参与人数的对数规模 相邻窗口参与人数的相对变化",
+      "model_names": "LightGBM / XGBoost / CatBoost Temporal Fusion Transformer"
+    },
+    {
+      "id": "LM32",
+      "split": "MC",
+      "core": "ctx_gross_margin ctx_sales_yoy ctx_op_margin ctx_fund_age",
+      "extra": "ctx_cash_margin ctx_roa ctx_debt_assets ctx_forward_yield",
+      "external": "首发成本与营收、去年相同财季毛利率、差分还原单季所需的同期档案。",
+      "base": "毛利率同比变化为零。",
+      "first": "B03",
+      "challengers": "M02 M05",
+      "fit": "公司×目标季，岭回归改为百分点目标并用平方损失。M02 检查收入与成本交互，M05 低分位另评。",
+      "score": "百分点 MAE 越低越好，按财报批次等权并分行业。",
+      "guard": "当前毛利率特征只能取此前公布期。禁止用目标季或后续重述回写历史。累计值差分必须核验版本可比。",
+      "aux": "",
+      "aux_notes": "",
+      "refs": "TIME",
+      "name": "下一财季毛利率同比变化",
+      "group": "经营结果与财报预期",
+      "mode": "mf",
+      "unit": "公司 × 目标报告期 × 决策时点",
+      "task": "回归",
+      "routes": "MF02",
+      "usable": "研究设计，需适配标签和训练流程",
+      "features": "ctx_gross_margin ctx_sales_yoy ctx_op_margin ctx_fund_age ctx_cash_margin ctx_roa ctx_debt_assets ctx_forward_yield",
+      "model_ids": "B03 M02 M05",
+      "first_name": "Ridge 岭回归",
+      "other_names": "M02 LightGBM / XGBoost / CatBoost、M05 分位数回归 / 分位提升树",
+      "inputs": "每单位收入贡献的毛利 同口径收入同比变化 营业利益相对收入的比例 当前财务快照可用后经过的时间 每单位收入对应的经营现金流 同期资产产生净利的能力 有息债务相对资产规模的压力 预期每股盈余相对股价的收益率",
+      "model_names": "Ridge 岭回归 LightGBM / XGBoost / CatBoost 分位数回归 / 分位提升树"
+    },
+    {
+      "id": "LM33",
+      "split": "MC",
+      "core": "ctx_cash_margin ctx_accrual_proxy ctx_net_margin ctx_roa",
+      "extra": "ctx_sales_yoy ctx_debt_assets ctx_fund_age",
+      "external": "截至 t 可用总资产，经营现金流、净利单季首发序列与合并范围。",
+      "base": "去年同季现金流减净利，除以冻结的资产基数。",
+      "first": "M02",
+      "challengers": "M05",
+      "fit": "每公司目标季一行，绝对误差拟合现金缺口比率中位数，下尾用 M05 单独报告。",
+      "score": "同口径比率 MAE 越低越好，按财报批次等权，金融与非金融分开。",
+      "guard": "应计代理使用历史已见财报，注意其符号与目标相反。禁止用目标季末资产当分母，现金流迟报应顺延标签成熟。",
+      "aux": "",
+      "aux_notes": "",
+      "refs": "TIME",
+      "name": "下季盈利的现金支持度",
+      "group": "经营结果与财报预期",
+      "mode": "mf",
+      "unit": "公司 × 目标报告期 × 决策时点",
+      "task": "回归",
+      "routes": "MF02",
+      "usable": "研究设计，需适配标签和训练流程",
+      "features": "ctx_cash_margin ctx_accrual_proxy ctx_net_margin ctx_roa ctx_sales_yoy ctx_debt_assets ctx_fund_age",
+      "model_ids": "M02 M05",
+      "first_name": "LightGBM / XGBoost / CatBoost",
+      "other_names": "M05 分位数回归 / 分位提升树",
+      "inputs": "每单位收入对应的经营现金流 利润超过经营现金流的幅度，以资产规模调整 净利相对收入的比例 同期资产产生净利的能力 同口径收入同比变化 有息债务相对资产规模的压力 当前财务快照可用后经过的时间",
+      "model_names": "LightGBM / XGBoost / CatBoost 分位数回归 / 分位提升树"
+    },
+    {
+      "id": "LM34",
+      "split": "MC",
+      "core": "ctx_op_margin ctx_sales_yoy ctx_debt_assets ctx_cash_margin",
+      "extra": "ctx_gross_margin ctx_net_margin ctx_accrual_proxy ctx_roa ctx_fund_age",
+      "external": "预先锁定连续未公布两财季、单季营业利润与披露中断标记。",
+      "base": "训练期所在行业连续亏损比例。",
+      "first": "M02",
+      "challengers": "M15",
+      "fit": "每公司两季一条样本，二元交叉熵预测两季均亏损概率，M18 仅以历史时间折外预测校准。",
+      "score": "Brier 越低越好，按目标首季批次等权，单报失访率。",
+      "guard": "两季均披露后再标，第一季为正不能单独提早入折。清除与下一折共享目标季的重叠样本，退市失访不能当无亏损。",
+      "aux": "M18",
+      "aux_notes": "M18 仅用过去独立的概率与成熟结果作校准。",
+      "refs": "CAL",
+      "name": "未来两季持续营业亏损",
+      "group": "经营结果与财报预期",
+      "mode": "mf",
+      "unit": "公司 × 目标报告期 × 决策时点",
+      "task": "分类",
+      "routes": "MF02",
+      "usable": "研究设计，需适配标签和训练流程",
+      "features": "ctx_op_margin ctx_sales_yoy ctx_debt_assets ctx_cash_margin ctx_gross_margin ctx_net_margin ctx_accrual_proxy ctx_roa ctx_fund_age",
+      "model_ids": "M02 M15 M18",
+      "first_name": "LightGBM / XGBoost / CatBoost",
+      "other_names": "M15 浅层 MLP",
+      "inputs": "营业利益相对收入的比例 同口径收入同比变化 有息债务相对资产规模的压力 每单位收入对应的经营现金流 每单位收入贡献的毛利 净利相对收入的比例 利润超过经营现金流的幅度，以资产规模调整 同期资产产生净利的能力 当前财务快照可用后经过的时间",
+      "model_names": "LightGBM / XGBoost / CatBoost 浅层 MLP 温度缩放 / 保序回归校准"
+    },
+    {
+      "id": "LM35",
+      "split": "MC",
+      "core": "ctx_sales_yoy ctx_op_margin ctx_forward_yield ctx_fund_age",
+      "extra": "ctx_gross_margin ctx_roa ctx_trailing_yield ctx_attention ctx_attention_change",
+      "external": "首发前已知的机构预测版本、目标期、预测分散度与 t 时价格，实际 EPS 只作监督。",
+      "base": "预期差为零。",
+      "first": "M02",
+      "challengers": "M05 M15",
+      "fit": "公司×财报事件一行，用绝对误差拟合经股价缩放的预期差，M15 可学习财务与机构分歧交互。",
+      "score": "按财报批次等权的 bp MAE 越低越好，同公司同事件的多截点先平均。",
+      "guard": "预估盈余收益率必须用原始时点版本，不能混用未来 12 月与目标财季。禁止输入本期 ctx_eps_surprise、公告原文和修订共识。",
+      "aux": "",
+      "aux_notes": "",
+      "refs": "TIME",
+      "name": "财报前预测每股盈余预期差",
+      "group": "经营结果与财报预期",
+      "mode": "mf",
+      "unit": "公司 × 目标报告期 × 决策时点",
+      "task": "回归",
+      "routes": "MF03",
+      "usable": "研究设计，需适配标签和训练流程",
+      "features": "ctx_sales_yoy ctx_op_margin ctx_forward_yield ctx_fund_age ctx_gross_margin ctx_roa ctx_trailing_yield ctx_attention ctx_attention_change",
+      "model_ids": "M02 M05 M15",
+      "first_name": "LightGBM / XGBoost / CatBoost",
+      "other_names": "M05 分位数回归 / 分位提升树、M15 浅层 MLP",
+      "inputs": "同口径收入同比变化 营业利益相对收入的比例 预期每股盈余相对股价的收益率 当前财务快照可用后经过的时间 每单位收入贡献的毛利 同期资产产生净利的能力 过去每股盈余相对股价的收益率 去重参与人数的对数规模 相邻窗口参与人数的相对变化",
+      "model_names": "LightGBM / XGBoost / CatBoost 分位数回归 / 分位提升树 浅层 MLP"
+    },
+    {
+      "id": "LM36",
+      "split": "MD",
+      "core": "ctx_eps_surprise ctx_sentiment ctx_event_age ctx_attention_change",
+      "extra": "ctx_op_margin ctx_forward_yield ctx_diffusion ctx_story_density",
+      "external": "t 已到达的公告或法说文本、固定机构与未来目标财期的当前预测快照、t 时价格。",
+      "base": "预测不修正。",
+      "first": "M02",
+      "challengers": "M10",
+      "fit": "原始披露事件×目标期一行，M02 做绝对误差回归，M10 在同一表格基线上拼接 t 前文本向量。",
+      "score": "修正幅度 bp MAE 越低越好，按原始事件等权。",
+      "guard": "已知预期差只用已揭晓的过去期。固定机构和目标期，后续预测更新只作 Y，报告失访，不能用未来存续机构重建样本。",
+      "aux": "",
+      "aux_notes": "",
+      "refs": "TIME",
+      "name": "公告后固定机构的共识修正",
+      "group": "消息、财报反应与题材",
+      "mode": "mf",
+      "unit": "公司 × 原始披露事件 × 版本",
+      "task": "回归",
+      "routes": "MF03",
+      "usable": "研究设计，需适配标签和训练流程",
+      "features": "ctx_eps_surprise ctx_sentiment ctx_event_age ctx_attention_change ctx_op_margin ctx_forward_yield ctx_diffusion ctx_story_density",
+      "model_ids": "M02 M10",
+      "first_name": "LightGBM / XGBoost / CatBoost",
+      "other_names": "M10 FinBERT 类编码器 + 表格模型",
+      "inputs": "实际每股盈余相对于事前共识的偏差 正负消息的数量差占已分类消息的份额 自事件最早可核实曝光已经过的时间 相邻窗口参与人数的相对变化 营业利益相对收入的比例 预期每股盈余相对股价的收益率 在可监测独立渠道中的传播广度 每名参与者对应的去重消息数量",
+      "model_names": "LightGBM / XGBoost / CatBoost FinBERT 类编码器 + 表格模型"
+    },
+    {
+      "id": "LM37",
+      "split": "MC",
+      "core": "ctx_sales_yoy ctx_op_margin ctx_sentiment ctx_fund_age",
+      "extra": "ctx_gross_margin ctx_roa ctx_event_age",
+      "external": "已公开的初始指引上下界、指标类型、单位、目标期间、首发时刻和可比实际值。",
+      "base": "训练期同指标历史三档频率。",
+      "first": "M02",
+      "challengers": "M10",
+      "fit": "公司×指标×指引版本一行，M02 三分类交叉熵，M10 只加当时已解析的文本。M18 独立校准。",
+      "score": "多类对数损失越低越好，先同一原始指引内平均，再按事件等权。",
+      "guard": "预测原指引时不能用后修版本、撤回信息或事后文本，指引链整体分组。无指引者不作不达标。",
+      "aux": "M18",
+      "aux_notes": "M18 仅用过去独立的概率与成熟结果作校准。",
+      "refs": "CAL",
+      "name": "管理层量化指引兑现档位",
+      "group": "经营结果与财报预期",
+      "mode": "mf",
+      "unit": "公司 × 原始披露事件 × 版本",
+      "task": "分类",
+      "routes": "MF03",
+      "usable": "研究设计，需适配标签和训练流程",
+      "features": "ctx_sales_yoy ctx_op_margin ctx_sentiment ctx_fund_age ctx_gross_margin ctx_roa ctx_event_age",
+      "model_ids": "M02 M10 M18",
+      "first_name": "LightGBM / XGBoost / CatBoost",
+      "other_names": "M10 FinBERT 类编码器 + 表格模型",
+      "inputs": "同口径收入同比变化 营业利益相对收入的比例 正负消息的数量差占已分类消息的份额 当前财务快照可用后经过的时间 每单位收入贡献的毛利 同期资产产生净利的能力 自事件最早可核实曝光已经过的时间",
+      "model_names": "LightGBM / XGBoost / CatBoost FinBERT 类编码器 + 表格模型 温度缩放 / 保序回归校准"
+    },
+    {
+      "id": "LM38",
+      "split": "MD",
+      "core": "mf_relative_5 mf_vol_ratio ctx_attention ctx_attention_change",
+      "extra": "mf_relative_20 mf_volume_z ctx_forward_yield ctx_diffusion",
+      "external": "预先可知的披露安排、公告前历史共识、首发前后同频价格与指数标记，后两端仅用于造 Y。",
+      "base": "零相对价格反应。",
+      "first": "B03",
+      "challengers": "M02 M05",
+      "fit": "每个独立公告一次，B03 平方损失拟合相对跳变。M02 检验事前关注与预期分歧交互，M05 区间另评。",
+      "score": "相对反应 MAE 越低越好，事件等权，盘中与盘后分开。",
+      "guard": "t 必须在首次公开前，不能用事后首发时间倒推出可行预测日程。禁止本次公告原文、实际 EPS、首轮价格与事后共识。",
+      "aux": "",
+      "aux_notes": "",
+      "refs": "TIME",
+      "name": "公告首次价格反应",
+      "group": "消息、财报反应与题材",
+      "mode": "mf",
+      "unit": "公司 × 原始披露事件 × 版本",
+      "task": "回归",
+      "routes": "MF03",
+      "usable": "研究设计，需适配标签和训练流程",
+      "features": "mf_relative_5 mf_vol_ratio ctx_attention ctx_attention_change mf_relative_20 mf_volume_z ctx_forward_yield ctx_diffusion",
+      "model_ids": "B03 M02 M05",
+      "first_name": "Ridge 岭回归",
+      "other_names": "M02 LightGBM / XGBoost / CatBoost、M05 分位数回归 / 分位提升树",
+      "inputs": "本股五期相对市场强弱 近期波动相对较长窗口的扩张倍数 去重参与人数的对数规模 相邻窗口参与人数的相对变化 本股二十期相对市场强弱 本期量能相对前窗口的异常程度 预期每股盈余相对股价的收益率 在可监测独立渠道中的传播广度",
+      "model_names": "Ridge 岭回归 LightGBM / XGBoost / CatBoost 分位数回归 / 分位提升树"
+    },
+    {
+      "id": "LM39",
+      "split": "MD",
+      "core": "ctx_eps_surprise ctx_sentiment ctx_event_age ctx_attention_change",
+      "extra": "mf_relative_5 mf_beta_20 mf_residual ctx_diffusion ctx_theme_breadth",
+      "external": "首发版本、事前共识、收到与解析完成时间、公告前市场模型暴露，未来股票与指数路径仅作标签。",
+      "base": "零异常收益与仅用已知预期差的线性模型。",
+      "first": "B03",
+      "challengers": "M09 M10 M05",
+      "fit": "按事件和期限分别回归累计异常收益，岭回归平方损失起步。M09 加预期与价格反应，M10 仅加可见文本。",
+      "score": "各期限独立报告事件等权 MAE，越低越好。",
+      "guard": "首发后处理完成才定 t，价格起点晚于 t。公告前冻结市场模型，文本以真实到达为准。同次首发的转载与各期限同折。",
+      "aux": "M17",
+      "aux_notes": "M17 用严格时间折外基模型分数组合，原始样本不能自拟合。",
+      "refs": "TIME",
+      "name": "公告后累计异常收益",
+      "group": "消息、财报反应与题材",
+      "mode": "mf",
+      "unit": "公司 × 原始披露事件 × 版本",
+      "task": "回归",
+      "routes": "MF03",
+      "usable": "研究设计，需适配标签和训练流程",
+      "features": "ctx_eps_surprise ctx_sentiment ctx_event_age ctx_attention_change mf_relative_5 mf_beta_20 mf_residual ctx_diffusion ctx_theme_breadth",
+      "model_ids": "B03 M09 M10 M05 M17",
+      "first_name": "Ridge 岭回归",
+      "other_names": "M09 预期差与事后漂移模型、M10 FinBERT 类编码器 + 表格模型、M05 分位数回归 / 分位提升树",
+      "inputs": "实际每股盈余相对于事前共识的偏差 正负消息的数量差占已分类消息的份额 自事件最早可核实曝光已经过的时间 相邻窗口参与人数的相对变化 本股五期相对市场强弱 近期个股对基准收益的回归敏感度 按上期估计的市场回归，本期未解释的收益 在可监测独立渠道中的传播广度 题材中获独立业务证据的公司占比",
+      "model_names": "Ridge 岭回归 预期差与事后漂移模型 FinBERT 类编码器 + 表格模型 分位数回归 / 分位提升树 时间折外 Stacking"
+    },
+    {
+      "id": "LM40",
+      "split": "MB",
+      "core": "ctx_sales_yoy ctx_roa ctx_attention ctx_theme_breadth",
+      "extra": "ctx_gross_margin ctx_trailing_yield ctx_attention_change ctx_theme_attention xs_illiquidity_20",
+      "external": "t 的低关注与基本面门槛、同行可比因子、匹配集和权重、共同结果窗。",
+      "base": "预测与匹配对照表现相同。",
+      "first": "B03",
+      "challengers": "B04 M02",
+      "fit": "每个目标公司及其匹配集合一行，使用自身特征与加权对照特征之差，岭回归平方损失。树模型检查交互。",
+      "score": "差值 MAE 越低越好，逐截点等权，另报匹配成功率。",
+      "guard": "门槛和匹配超参只在内层选择，t 当场匹配。按完整截面切分，重复对照引入依赖。不得因未来缺失再配对。",
+      "aux": "M16",
+      "aux_notes": "M16 折内降维和重建，另接下游模型。",
+      "refs": "TIME",
+      "name": "低关注公司的匹配超额差",
+      "group": "截面排名与相对价值",
+      "mode": "mf",
+      "unit": "股票 × 决策时点",
+      "task": "回归",
+      "routes": "MF02",
+      "usable": "研究设计，需适配标签和训练流程",
+      "features": "ctx_sales_yoy ctx_roa ctx_attention ctx_theme_breadth ctx_gross_margin ctx_trailing_yield ctx_attention_change ctx_theme_attention xs_illiquidity_20",
+      "model_ids": "B03 B04 M02 M16",
+      "first_name": "Ridge 岭回归",
+      "other_names": "B04 HistGradientBoosting、M02 LightGBM / XGBoost / CatBoost",
+      "inputs": "同口径收入同比变化 同期资产产生净利的能力 去重参与人数的对数规模 题材中获独立业务证据的公司占比 每单位收入贡献的毛利 过去每股盈余相对股价的收益率 相邻窗口参与人数的相对变化 题材获证程度高而参与较少的交互假设 非流动性在同期可见股票池中的位置，越大表示原值越高",
+      "model_names": "Ridge 岭回归 HistGradientBoosting LightGBM / XGBoost / CatBoost 训练折 PCA / 自编码器"
+    },
+    {
+      "id": "LM41",
+      "split": "MD",
+      "core": "ctx_attention ctx_attention_change ctx_story_density ctx_event_age",
+      "extra": "ctx_diffusion ctx_sentiment ctx_theme_breadth ctx_theme_attention",
+      "external": "固定平台与账号去重规则、历史同星期覆盖、源中断日志及截点前文本。",
+      "base": "人数不变，或上个同星期的变化量。",
+      "first": "M02",
+      "challengers": "M10 M12",
+      "fit": "股票×平台×时点一行，绝对损失拟合对数人数差。M10 追加历史文本，M12 的各期限分位独立评估。",
+      "score": "对数变化 MAE 越低越好，平台内按时点等权。",
+      "guard": "冻结当时可用的账号清洗规则。不得用日后封号清单回写，平台断流不能填入零人数。时间重叠按最晚成熟点净化。",
+      "aux": "",
+      "aux_notes": "",
+      "refs": "TIME",
+      "name": "后续关注人数变化",
+      "group": "消息、财报反应与题材",
+      "mode": "mf",
+      "unit": "股票 × 决策时点",
+      "task": "回归",
+      "routes": "MF02",
+      "usable": "研究设计，需适配标签和训练流程",
+      "features": "ctx_attention ctx_attention_change ctx_story_density ctx_event_age ctx_diffusion ctx_sentiment ctx_theme_breadth ctx_theme_attention",
+      "model_ids": "M02 M10 M12",
+      "first_name": "LightGBM / XGBoost / CatBoost",
+      "other_names": "M10 FinBERT 类编码器 + 表格模型、M12 Temporal Fusion Transformer",
+      "inputs": "去重参与人数的对数规模 相邻窗口参与人数的相对变化 每名参与者对应的去重消息数量 自事件最早可核实曝光已经过的时间 在可监测独立渠道中的传播广度 正负消息的数量差占已分类消息的份额 题材中获独立业务证据的公司占比 题材获证程度高而参与较少的交互假设",
+      "model_names": "LightGBM / XGBoost / CatBoost FinBERT 类编码器 + 表格模型 Temporal Fusion Transformer"
+    },
+    {
+      "id": "LM42",
+      "split": "MD",
+      "core": "ctx_diffusion ctx_story_density ctx_event_age ctx_attention",
+      "extra": "ctx_attention_change ctx_sentiment ctx_theme_attention",
+      "external": "原始事实 ID、来源家族映射、首发内容和 t 时未独立报道的合格来源名单。",
+      "base": "训练期同类事件新增覆盖率均值。",
+      "first": "M02",
+      "challengers": "M10",
+      "fit": "一条独立事实一行，M02 回归覆盖比例，用剩余来源数加权平方损失。M10 编码 t 时原文，接有界输出。",
+      "score": "按剩余来源数加权 MSE 越低越好，分母非零且覆盖完整才纳入。",
+      "guard": "固定来源全集与去重口径。所有转载、更新与同一事实整体分折，事后独立核实或报道不得回填首发输入。",
+      "aux": "",
+      "aux_notes": "",
+      "refs": "TIME",
+      "name": "新增独立消息来源覆盖率",
+      "group": "消息、财报反应与题材",
+      "mode": "mf",
+      "unit": "公司 × 原始事实 × 决策时点",
+      "task": "回归",
+      "routes": "MF03",
+      "usable": "研究设计，需适配标签和训练流程",
+      "features": "ctx_diffusion ctx_story_density ctx_event_age ctx_attention ctx_attention_change ctx_sentiment ctx_theme_attention",
+      "model_ids": "M02 M10",
+      "first_name": "LightGBM / XGBoost / CatBoost",
+      "other_names": "M10 FinBERT 类编码器 + 表格模型",
+      "inputs": "在可监测独立渠道中的传播广度 每名参与者对应的去重消息数量 自事件最早可核实曝光已经过的时间 去重参与人数的对数规模 相邻窗口参与人数的相对变化 正负消息的数量差占已分类消息的份额 题材获证程度高而参与较少的交互假设",
+      "model_names": "LightGBM / XGBoost / CatBoost FinBERT 类编码器 + 表格模型"
+    },
+    {
+      "id": "LM43",
+      "split": "MD",
+      "core": "ctx_theme_breadth ctx_attention ctx_sentiment ctx_sales_yoy",
+      "extra": "ctx_gross_margin ctx_diffusion ctx_event_age ctx_theme_attention",
+      "external": "t 时题材成员、既有业务证据、证据判定规则和待核实名单。图模型需要有时间戳的关系边。",
+      "base": "训练期同类题材的新增兑现率中位数。",
+      "first": "M02",
+      "challengers": "M11 M10",
+      "fit": "题材×截点一行，用成员历史特征的可见聚合，绝对损失回归比例。M11 聚合节点后输出题材值，M10 可增强文本。",
+      "score": "题材级 MAE 越低越好，先按题材内截点平均，再让题材等权。",
+      "guard": "不能把同一标签复制到每只成员股票。未知证据不作否定。基准日之后新增的成员与业务关系不得回填。",
+      "aux": "",
+      "aux_notes": "",
+      "refs": "TIME",
+      "name": "题材新增业务兑现广度",
+      "group": "消息、财报反应与题材",
+      "mode": "mf",
+      "unit": "题材 × 决策时点",
+      "task": "回归",
+      "routes": "MF02",
+      "usable": "研究设计，需适配标签和训练流程",
+      "features": "ctx_theme_breadth ctx_attention ctx_sentiment ctx_sales_yoy ctx_gross_margin ctx_diffusion ctx_event_age ctx_theme_attention",
+      "model_ids": "M02 M11 M10",
+      "first_name": "LightGBM / XGBoost / CatBoost",
+      "other_names": "M11 图神经网络 / 关系排序、M10 FinBERT 类编码器 + 表格模型",
+      "inputs": "题材中获独立业务证据的公司占比 去重参与人数的对数规模 正负消息的数量差占已分类消息的份额 同口径收入同比变化 每单位收入贡献的毛利 在可监测独立渠道中的传播广度 自事件最早可核实曝光已经过的时间 题材获证程度高而参与较少的交互假设",
+      "model_names": "LightGBM / XGBoost / CatBoost 图神经网络 / 关系排序 FinBERT 类编码器 + 表格模型"
+    },
+    {
+      "id": "LM44",
+      "split": "MD",
+      "core": "mf_relative_20 mf_beta_20 mf_residual ctx_sentiment",
+      "extra": "ctx_sales_yoy ctx_fund_age ctx_attention ctx_event_age xs_residual",
+      "external": "已收客户消息、公告前已知的供应链版本、可比同行、跨市场日历与权重。",
+      "base": "相对同行收益差为零。",
+      "first": "B03",
+      "challengers": "M11 M10",
+      "fit": "客户事件×供应商一行，B03 回归对照差值并使用平方损失。M11 聚合已知客户边与消息，M10 增加冻结文本编码。",
+      "score": "MAE 越低越好，先同客户事件内平均，再按客户事件等权。",
+      "guard": "同一客户公告及关联供应商整体分折。按消息可见时刻对齐供应商当地时钟，不得事后补边，预训练语料截止时间需核验。",
+      "aux": "",
+      "aux_notes": "",
+      "refs": "TIME",
+      "name": "客户消息向供应商的相对传导",
+      "group": "消息、财报反应与题材",
+      "mode": "mf",
+      "unit": "客户事件 × 供应商",
+      "task": "回归",
+      "routes": "MF03",
+      "usable": "研究设计，需适配标签和训练流程",
+      "features": "mf_relative_20 mf_beta_20 mf_residual ctx_sentiment ctx_sales_yoy ctx_fund_age ctx_attention ctx_event_age xs_residual",
+      "model_ids": "B03 M11 M10",
+      "first_name": "Ridge 岭回归",
+      "other_names": "M11 图神经网络 / 关系排序、M10 FinBERT 类编码器 + 表格模型",
+      "inputs": "本股二十期相对市场强弱 近期个股对基准收益的回归敏感度 按上期估计的市场回归，本期未解释的收益 正负消息的数量差占已分类消息的份额 同口径收入同比变化 当前财务快照可用后经过的时间 去重参与人数的对数规模 自事件最早可核实曝光已经过的时间 市场未解释的变动在同期可见股票池中的位置，越大表示原值越高",
+      "model_names": "Ridge 岭回归 图神经网络 / 关系排序 FinBERT 类编码器 + 表格模型"
+    }
+  ],
+  "models": [
+    {
+      "id": "B01",
+      "role": "朴素对照",
+      "shape": "只取当前训练窗已成熟的标签，按市场、任务和期限分开。",
+      "objective": "LH01 用三类频率作概率，LM01 用均值作连续预测。常数预测无可用的截面秩相关。",
+      "search": "原程序无可调参数且未平滑。另列中位数作为 MAE 对照时须单独命名。",
+      "protect": "验证段禁止更新先验。若训练缺类，记录不可比原因，不借后续频数补足。",
+      "use": "LH01 与 LM01 每折先留该对照。均值对应平方损失，绝对损失另比较中位数。",
+      "refs": "CAL LEAK",
+      "name": "训练期先验或均值",
+      "mode": "双频",
+      "group": "朴素对照"
+    },
+    {
+      "id": "B02",
+      "role": "直接预测",
+      "shape": "每个决策帧一行。按训练窗中位数填补，随后用同窗均值和标准差缩放。",
+      "objective": "对类标签最小化带 L2 正则的交叉熵，输出下、平、上概率。",
+      "search": "原值 C=1、max_iter=1500、种子 42。候选 C∈{0.1,1,10}，C 越小收缩越强。",
+      "protect": "先查收敛、少数类覆盖和概率校准。不得用末段类比例设权重或阈值。",
+      "use": "LH01 直接对齐。LH03、LH07、LH12 等要改二元头并重建对应样本。",
+      "refs": "LIN CAL",
+      "name": "L2 多项逻辑回归",
+      "mode": "高频",
+      "group": "直接预测"
+    },
+    {
+      "id": "B03",
+      "role": "直接预测",
+      "shape": "每股每截点一行。训练窗内依次做中位数填补与标准化。",
+      "objective": "最小化残差平方和加 α‖β‖²。预测连续超额收益，另验分数的截面顺序。",
+      "search": "原值 α=10。内层可试 1、10、100，需锁定标准化和相同训练样本。",
+      "protect": "训练行数增长会改变固定 α 的相对力度。核对行业暴露、共线性与系数漂移。",
+      "use": "LM01 基线。改为 LM32、LM39 等任务时需重新定义披露时钟和回归单位。",
+      "refs": "LIN LEAK",
+      "name": "Ridge 岭回归",
+      "mode": "中频",
+      "group": "直接预测"
+    },
+    {
+      "id": "B04",
+      "role": "直接预测",
+      "shape": "每行时点表格，允许原生缺失分支。高频与中频分开拟合。",
+      "objective": "LH01 用多类对数损失，LM01 用平方损失。分类概率与连续值不可复用同一个头。",
+      "search": "原值迭代 60、叶上限 15、学习率 0.07、L2=1、关闭自动早停、种子 42。候选叶数 7/15，迭代 30/60/120。",
+      "protect": "轮数限内层较晚时段选择，禁随机内部验证。按供应商及缺失模式分组复核。",
+      "use": "仅原两种目标直接对齐。LH30 等高频连续目标需要另接回归头与对应指标。",
+      "refs": "ENS LEAK",
+      "name": "HistGradientBoosting",
+      "mode": "双频",
+      "group": "直接预测"
+    },
+    {
+      "id": "B05",
+      "role": "直接预测",
+      "shape": "同一时点的多列数值，填补中位数仅从训练窗估计。",
+      "objective": "分类树平均类概率，回归树平均连续预测。分别检验对数损失与回归误差。",
+      "search": "原值 64 棵、叶最少 5 行、特征比例 0.7、种子 42、单线程。先试叶最少 5/20 与比例 0.5/0.7。",
+      "protect": "不以随机袋外结果替代时间验证。按时段检查叶样本不足导致的概率尖峰。",
+      "use": "用于 LH01/LM01 非线性对照。高频数量、成本等连续目标要切换回归头。",
+      "refs": "ENS LEAK",
+      "name": "ExtraTrees 极端随机树",
+      "mode": "双频",
+      "group": "直接预测"
+    },
+    {
+      "id": "H01",
+      "role": "直接预测",
+      "shape": "每时点 K 档的过去净流与深度，K 不超过实有可见档数。",
+      "objective": "用岭回归估计未来中价对数变化，平方损失配 L2 惩罚。",
+      "search": "候选 K=1/3/5、α=1/10/100。仅在同频可比档位内比较。",
+      "protect": "净流统计只到 t。严禁用预测窗内的 OFI 解释同窗收益后声称可预测。",
+      "use": "LH02 按固定时长、基点单位单独回归。先用一档检验多档是否有增量。",
+      "refs": "MLO LIN",
+      "name": "多档 OFI 正则回归",
+      "mode": "高频",
+      "group": "直接预测"
+    },
+    {
+      "id": "H02",
+      "role": "直接预测",
+      "shape": "截至 t 的 T 帧 × K 档历史净流，按训练期尺度处理后展平。",
+      "objective": "按期限输出向量，按预设权重汇总各头平方误差。不同目标另设输出尺度。",
+      "search": "候选 T=16/64、隐藏宽度 32/64、单隐层、丢弃率 0/0.2。",
+      "protect": "多期限使用最晚成熟时点净化，或逐头遮去尚未成熟的标签。不可跨交易段拼接。",
+      "use": "LH02 用实值头。LH11 可配 tanh 有界头，未来真实主动量只算标签。",
+      "refs": "MLO TPR19",
+      "name": "订单流 MLP",
+      "mode": "高频",
+      "group": "直接预测"
+    },
+    {
+      "id": "H03",
+      "role": "直接预测",
+      "shape": "历史 T 帧 × 4K 原始买卖价量。五档输入宽度为 20，需保留档位与两侧排列。",
+      "objective": "卷积编码盘口结构，再用单向 LSTM 汇总时间信息，三类交叉熵。",
+      "search": "候选 T=32/64、隐藏宽度 16/32、丢弃率 0.1/0.3。卷积宽度按实际档数设计。",
+      "protect": "每笔输入停在决策帧。缩放不能使用整日未来统计量，停牌及换段后重新积累历史。",
+      "use": "LH01 对照 B02。78 个工程特征不能直接重排成原始盘口张量。",
+      "refs": "DL",
+      "name": "DeepLOB 式 CNN + LSTM",
+      "mode": "高频",
+      "group": "直接预测"
+    },
+    {
+      "id": "H04",
+      "role": "直接预测",
+      "shape": "截至决策点的 T 帧 × 通道数，输入过去的盘口、成交或竞价序列。",
+      "objective": "因果膨胀卷积接分类、回归或离散竞争风险头，每次按标签匹配损失。",
+      "search": "单层块示例核长 3，膨胀序列 [1,2,4] 或 [1,2,4,8]。每层一次卷积时感受野为 15 或 31 帧，通道 16/32。",
+      "protect": "仅左侧填充。预热至少覆盖感受野，不能跨段借未来帧或竞价后的成交信息。",
+      "use": "LH01 用交叉熵，LH02 用连续损失，LH05 要另建事件头与生存似然。",
+      "refs": "TCN LCOMP",
+      "name": "因果 TCN",
+      "mode": "高频",
+      "group": "直接预测"
+    },
+    {
+      "id": "H05",
+      "role": "直接预测",
+      "shape": "同股同段事件序列 × 可见状态，附相邻帧时间差与有效掩码。",
+      "objective": "单向 GRU 或 LSTM 预测出现变价条件下的方向概率，使用二元交叉熵。",
+      "search": "候选回看 32/64 帧，单层隐藏宽度 16/32。固定窗口后比较两种单元。",
+      "protect": "每个连续交易段重置状态，屏蔽填充帧。未变价窗口单独统计，不能强制归到下跌。",
+      "use": "LH03 同时列出发生率及覆盖，另由 LH04 描述等待。",
+      "refs": "TCN RNN",
+      "name": "GRU / LSTM",
+      "mode": "高频",
+      "group": "直接预测"
+    },
+    {
+      "id": "H06",
+      "role": "机制对照",
+      "shape": "有序的加单、撤单和成交事件时间与类型，必须有连续观测时长。",
+      "objective": "多元 Hawkes 过程拟合条件强度。负对数似然为强度积分之和减事件处对数强度之和。",
+      "search": "非负指数核 1/2 个尺度，固定尺度单位。可用训练内典型事件间隔的 1 倍和 10 倍初始化。",
+      "protect": "检查各类事件覆盖与时间残差。平稳线性非负核要求积分核矩阵谱半径小于 1，排除快照伪事件。",
+      "use": "LH25 的机制辅助。还需委托状态及事件到成交的映射，强度无法直接给出我方成交概率。",
+      "refs": "HAW",
+      "name": "多元 Hawkes 过程",
+      "mode": "高频",
+      "group": "机制对照"
+    },
+    {
+      "id": "H07",
+      "role": "机制对照",
+      "shape": "各档队列状态与新增、撤销、成交逐笔记录。",
+      "objective": "按状态估计转移强度，使用事件计数和在该状态的停留时长，推导耗尽及移价概率。",
+      "search": "候选 1/3 档与训练期深度分位 3/5 档。稀疏状态按预先规定的层级合并。",
+      "protect": "所有分箱仅在训练内建立。缺优先级或订单生命周期时不能还原我方真实排队。",
+      "use": "LH03、LH04 用作状态对照。LH25 需补充真实委托及顺序。",
+      "refs": "QR",
+      "name": "Queue-reactive 状态模型",
+      "mode": "高频",
+      "group": "机制对照"
+    },
+    {
+      "id": "H08",
+      "role": "生存分析",
+      "shape": "每个起始观察一行，训练端附已随访时长和事件指示。若按区间展开，协变量仅取该区间开始前已知值。",
+      "objective": "Kaplan–Meier 给无条件生存曲线。Cox 用部分似然，离散风险用逐时段条件似然。",
+      "search": "候选标准化 Cox 的 L2 强度 0.01/0.1，或离散时间 5/10 箱。分箱只取训练段。",
+      "protect": "核查比例风险与删失假设。失访、到期、主动撤单分清，竞争终点需用原因别风险合成累计发生率。",
+      "use": "LH04、LH10 等单事件时长可先用此对照。对 LH21/22 单独的 1−生存率不可替代首成或全成累计发生率。",
+      "refs": "LCOMP FIL",
+      "name": "Kaplan–Meier / Cox / 离散风险率",
+      "mode": "高频",
+      "group": "生存分析"
+    },
+    {
+      "id": "H09",
+      "role": "竞争风险",
+      "shape": "每委托版本或价格观察一行，附时长及首个事件原因。母单、撤余和相关成交记录同折。",
+      "objective": "离散时间按每个风险区间输出各原因与继续存续概率，累乘存续后汇总各原因累计发生率。",
+      "search": "候选 5/10 个随访时间箱，原因别线性头与单隐藏层 16 单元对照。",
+      "protect": "真实竞争事件不得直接作独立失访。校验各原因累计概率与剩余存续概率之和为 1。",
+      "use": "LH05、LH21/22、LH25 可直接按事件定义设计。LH23、LH34 仍需数量或条件成本模型。",
+      "refs": "LCOMP",
+      "name": "竞争风险模型",
+      "mode": "高频",
+      "group": "竞争风险"
+    },
+    {
+      "id": "H10",
+      "role": "生存分析",
+      "shape": "截至截点的盘口张量与已知委托条件，监督端另存时长、事件和删失。",
+      "objective": "卷积及注意力编码历史，离散时间生存似然。存在竞争时改为多原因联合风险头。",
+      "search": "候选 32/64 帧、注意力头 1/2、时间箱 5/10。固定小通道宽度 32。",
+      "protect": "仅保留已见序列。对同订单多帧的样本按订单分组和加权，风险集过小回退到简单对照。",
+      "use": "LH21、LH22 须取真实受理与回报，LH10 可改用冲击确认的状态起点。",
+      "refs": "FIL LCOMP",
+      "name": "卷积注意力生存模型",
+      "mode": "高频",
+      "group": "生存分析"
+    },
+    {
+      "id": "H11",
+      "role": "直接预测",
+      "shape": "每笔实际成交作为结果锚点。下单前预测仅用 t 可见信息，对已成交时点另立任务。",
+      "objective": "按侧别和期限估计有符号基点差。条件均值用平方损失，条件中位数用绝对损失。",
+      "search": "标准化岭回归 α=1/10/100，或固定浅树回归对照。不同期限分头，不事后挑最佳期限。",
+      "protect": "未成交样本无逐笔结果，不能补零。母单内多笔成交不可跨折，基准中价和分母按定义冻结。",
+      "use": "以 LH30 为主。LH31 改用中价漂移。LH34 需覆盖所有受理委托，并补数量、费用和发生率。",
+      "refs": "FIL HOREF7",
+      "name": "条件 Markout 回归",
+      "mode": "高频",
+      "group": "直接预测"
+    },
+    {
+      "id": "H12",
+      "role": "执行控制",
+      "shape": "库存、剩余时间、中价、波动和事件到达资料，还需风险偏好及市场约束。",
+      "objective": "在模型假设下求保留价及双边价差。属于理论控制对照，没有单一监督学习真值。",
+      "search": "风险偏好和库存上限由研究约束给定。到达率与波动只在过去校准，可比较校准窗 10/20 个完整交易日。",
+      "protect": "独立审查到达率、价优、队列和成本假设。无法校准时只保留理论说明。",
+      "use": "不直接拟合 66 个标签。LH21、LH30、LH31 可分别提供到达和成交后风险诊断。",
+      "refs": "AS",
+      "name": "Avellaneda–Stoikov",
+      "mode": "高频",
+      "group": "执行控制"
+    },
+    {
+      "id": "H13",
+      "role": "执行控制",
+      "shape": "母单量、执行期限、初始可见风险与历史估计的临时和永久冲击。",
+      "objective": "在成本期望与风险权衡下求理论执行路径。只作为事前成本对照。",
+      "search": "期限由任务预设。比较等间距 5/10 个时间段，风险厌恶按既定风险预算固定。",
+      "protect": "不得使用未来全天成交量、实际后续冲击或结果反推拆分方案。历史观测无法识别所有反事实路径。",
+      "use": "LH28 可用于核对同口径历史成本。没有直接回归头或执行授权。",
+      "refs": "AC",
+      "name": "Almgren–Chriss",
+      "mode": "高频",
+      "group": "执行控制"
+    },
+    {
+      "id": "H14",
+      "role": "执行控制",
+      "shape": "完整状态、可行行动、回报、后继状态和终止标记的轨迹。只在行为覆盖与环境可信时研究。",
+      "objective": "预先固定终点未完成惩罚及成本风险目标，后续可研究约束下的累计回报。",
+      "search": "有限期限、无折现总成本可固定 γ=1，研究敏感性时比较 5/10 个决策间隔。当前不开展策略搜索。",
+      "protect": "整条轨迹按时间隔离。检查行为覆盖、模拟器失真及分布外行动，任一不足就停止评估。",
+      "use": "不直接拟合标签。LH28 与 LH34 定义成本和质量诊断，不能替代反事实或策略验证。",
+      "refs": "RL AC",
+      "name": "约束强化学习",
+      "mode": "高频",
+      "group": "执行控制"
+    },
+    {
+      "id": "M01",
+      "role": "直接预测",
+      "shape": "每个股票时点一行。连续变量只用内层训练窗的填补与标准化。",
+      "objective": "平方损失加 L1 和 L2 混合惩罚，输出连续收益或因子残差。",
+      "search": "候选 l1_ratio 为 0.2/0.8，α 为训练折使系数全零的临界值的 1%/10%，按各混合比例分别计算。",
+      "protect": "每折重新确定惩罚尺度。检查相关列的组内替代与系数符号，不能用全样本做稀疏预筛。",
+      "use": "LM01、LM02、LM04、LM21 与 B03 对照。绝对收益、相对收益和残差分别拟合。",
+      "refs": "LIN LEAK",
+      "name": "Elastic Net",
+      "mode": "中频",
+      "group": "直接预测"
+    },
+    {
+      "id": "M02",
+      "role": "直接预测",
+      "shape": "每个截点的可见表格，含量价、行业、历史披露、可见时间与缺失指示。",
+      "objective": "实值用回归，类别用交叉熵，分位数用 pinball。不同目标单独设头。",
+      "search": "示例以 LightGBM 起步，叶数 7/15、学习率 0.03/0.1，最多 300 轮，内层后段耐心 20 轮。其他库单列方案。",
+      "protect": "类别编码按历史成熟标签逐步生成。禁止随机内部早停、全期目标编码和事后挑库。",
+      "use": "LM01 的回归、LM03 的门槛概率、LM31 的营收和 LM19 的分位目标各自验证。与 B04 分开报告。",
+      "refs": "LGAIN LEAK",
+      "name": "LightGBM / XGBoost / CatBoost",
+      "mode": "中频",
+      "group": "直接预测"
+    },
+    {
+      "id": "M03",
+      "role": "排序学习",
+      "shape": "同市场、同决策时点、同期限的完整股票组，每只股票提供非负整数等级。",
+      "objective": "LambdaRank 学习相对分数，以预先指定的 NDCG@k 衡量头部排序表现。",
+      "search": "候选叶数 7/15、学习率 0.03/0.1、上限 200 轮。固定 k 和各等级的增益映射，内层选择轮数。",
+      "protect": "完整 query 同折。标签最大值必须小于增益表长度。报告无有效等级差的组，禁止验证后改 k。",
+      "use": "LM06 适配整数相关度。LM05 连续排序百分位不直接输入该整数接口。",
+      "refs": "LGAIN LTR",
+      "name": "LambdaMART / LambdaRank",
+      "mode": "中频",
+      "group": "排序学习"
+    },
+    {
+      "id": "M04",
+      "role": "排序学习",
+      "shape": "一个同步截面的股票对或股票列表，附组标识与并列规则。",
+      "objective": "RankNet 用分差的二元交叉熵，ListNet 可用归一化相关度分布的交叉熵。",
+      "search": "候选共享宽度 16/32。配对可按预登记的每股上限 5/10 对抽取，记录随机种子。",
+      "protect": "先切截面再配对。不能相同股票对跨训练验证或按独立配对数估计可信区间。",
+      "use": "LM07 比较两股。LM05、LM06 用整组列表，按截面等权评估。",
+      "refs": "LTR",
+      "name": "RankNet / ListNet",
+      "mode": "中频",
+      "group": "排序学习"
+    },
+    {
+      "id": "M05",
+      "role": "直接预测",
+      "shape": "可见量价与事件特征，每行保留实际观测结果。分位水平由研究问题决定。",
+      "objective": "用 pinball 损失估计条件分位。尾均值需联合评分或明确分位数积分近似。",
+      "search": "预登记分位 0.1/0.5/0.9。线性分位配标准化特征试 α=0/0.001，或浅树 7/15 叶。",
+      "protect": "按时段检查覆盖率、交叉和尾部有效样本。校正映射只用开发折，禁按全样本分位点构造未来常数。",
+      "use": "LM19 输出分位，LM12/13 评估风险高尾。LM20 需要更密的左尾网格或独立联合目标。",
+      "refs": "LIN LES",
+      "name": "分位数回归 / 分位提升树",
+      "mode": "中频",
+      "group": "直接预测"
+    },
+    {
+      "id": "M06",
+      "role": "机制对照",
+      "shape": "历史多尺度收益、波动、回撤和流动性组成每股趋势路径。",
+      "objective": "以趋势和事前风险缩放构造连续分数。该分数无必需的监督训练环节。",
+      "search": "预设等权周期组 [5,20] 或 [20,60] 个完整交易日。固定波动估计窗 20 日，尺度下限在训练窗锁定。",
+      "protect": "全部分母及缩放参数止于 t。不同期限同步比较并记录，不能用持有期实现波动。",
+      "use": "为 LM01 或 LM05 提供朴素趋势排序对照。不能把风险缩放分数解释为成交收益。",
+      "refs": "MOM",
+      "name": "多尺度动量与风险缩放",
+      "mode": "中频",
+      "group": "机制对照"
+    },
+    {
+      "id": "M07",
+      "role": "机制对照",
+      "shape": "每股与行业、市场的对齐历史序列，或事先选定的一对股票价格。",
+      "objective": "先估因子残差或配对价差。平稳时用 OU 模型的离散转移似然估计回复速度与半衰期。",
+      "search": "候选滚动 60/120 个交易日，固定更新频率。离散系数不在 (0,1) 则不报告该 OU 半衰期。",
+      "protect": "每个起点只用历史参数。检验结构变化和残差稳定性，配对不可在看过未来收敛后决定。",
+      "use": "LM21 先冻结暴露再算未来残差。LM22 用历史价差标尺与 OU 条件分布构造对照。",
+      "refs": "ARB",
+      "name": "滚动因子回归 + OU",
+      "mode": "中频",
+      "group": "机制对照"
+    },
+    {
+      "id": "M08",
+      "role": "表征与预测",
+      "shape": "训练期时间 × 股票收益矩阵，投影后逐股取历史残差序列。",
+      "objective": "主成分去共同成分，因果时序头以平方损失预测后续累计残差。",
+      "search": "候选主成分 3/5 个，不超过训练有效秩。时序头用 20/60 个过去交易日和固定小宽度 16。",
+      "protect": "每个训练窗重新拟合投影。生成历史残差序列时用当时可得的滚动参数，禁用未来成分股与测试期协方差。",
+      "use": "LM21 与简单冻结因子回归比较，单独报告共同风险剩余暴露。",
+      "refs": "ARB LEAK",
+      "name": "PCA 残差 + 时序网络",
+      "mode": "中频",
+      "group": "表征与预测"
+    },
+    {
+      "id": "M09",
+      "role": "直接预测",
+      "shape": "每个原始公告事件一行，用首发前冻结的共识、已接收实际值及当时历史状态。",
+      "objective": "分期限回归公告处理后可用起点以后的异常收益，使用平方损失或预设稳健损失。",
+      "search": "候选历史市场模型估计窗 60/120 个交易日，标准化后 α=1/10。预测跨度事先登记。",
+      "protect": "首发、转载和更正保留关联标识并整组切分。不能将公告内容用于预测已结束的跳空。",
+      "use": "LM39 为主要任务。LM35 与 LM38 是首发前预测，须另设更早截点。",
+      "refs": "MEREF4",
+      "name": "预期差与事后漂移模型",
+      "mode": "中频",
+      "group": "直接预测"
+    },
+    {
+      "id": "M10",
+      "role": "表征与预测",
+      "shape": "截至 t 已收到的文本 × 词元，加同期可见表格。保留语言、来源及版本。",
+      "objective": "先编码文本再接分类交叉熵或连续回归头，情绪与财务结果分别评价。",
+      "search": "先冻结编码器。候选最大长度 128/256 词元，配线性头，另试仅微调最后 1 层、学习率 0.00001。",
+      "protect": "核对预训练语料截止日和模型可用版本。无法核验者只作探索。跨语言独立评价，转载同折。",
+      "use": "LM39、LM42、LM44 等可在事件处理后建模。不能借本次公告正文解释 LM38 的事前预测。",
+      "refs": "TXT MEREF4",
+      "name": "FinBERT 类编码器 + 表格模型",
+      "mode": "中频",
+      "group": "表征与预测"
+    },
+    {
+      "id": "M11",
+      "role": "表征与预测",
+      "shape": "节点 × 可见特征，加知识截至 t 的边、关系类型与时间。",
+      "objective": "图聚合后用节点回归、排序或题材级聚合头。输出层级与样本单位一致。",
+      "search": "候选 1/2 跳聚合，宽度 16/32。对照删边、只用节点特征的模型。",
+      "protect": "图边按首次披露时间冻结，避免未来客户名单、终止关系和未来边权。共享公告和相关节点按事件归组。",
+      "use": "LM04、LM05 做节点比较，LM43 按题材去重，LM44 按客户事件分组。",
+      "refs": "GRAPH",
+      "name": "图神经网络 / 关系排序",
+      "mode": "中频",
+      "group": "表征与预测"
+    },
+    {
+      "id": "M12",
+      "role": "直接预测",
+      "shape": "每个对象的历史序列、静态属性、缺失掩码和事前确定的未来日历。",
+      "objective": "按多个期限输出分位数，损失为各已成熟目标的加权 pinball。",
+      "search": "按任务试历史 20/60 个交易日或 8/12 个季度。隐藏宽度 16/32，固定 2 个注意力头。",
+      "protect": "编码端只看历史，未来协变量必须事先已知。实际营收和临时新增公告日期不可回填，短历史先退回简单基线。",
+      "use": "LM19 估条件分位。LM16 先确定输出为方差分位，LM31 跨频披露须有独立掩码。",
+      "refs": "TFT",
+      "name": "Temporal Fusion Transformer",
+      "mode": "中频",
+      "group": "直接预测"
+    },
+    {
+      "id": "M13",
+      "role": "直接预测",
+      "shape": "按时间排列的历史已实现方差或收益创新，必须登记采样时钟。",
+      "objective": "HAR-RV 对多尺度方差做回归。GARCH 以条件似然估计创新方差，再按预测期聚合。",
+      "search": "日频 HAR 候选聚合 [1,5,22] 或 [1,10,22] 个交易日。GARCH(1,1) 可比正态与标准化 t 创新。",
+      "protect": "估计只用成熟历史。检查标准 GARCH 方差非负和稳定约束，评估尺度须与目标方差区间一致。",
+      "use": "LM16 为主。LM17 和 LM18 须改用分符号或跳跃分量，不能直接套总方差。",
+      "refs": "TPR28 HAR",
+      "name": "HAR-RV / GARCH",
+      "mode": "中频",
+      "group": "直接预测"
+    },
+    {
+      "id": "M14",
+      "role": "状态估计",
+      "shape": "过去市场宽度、波动、成交与因子收益时间序列。",
+      "objective": "训练窗内估转移和观测参数。时点 t 输出仅条件于截至 t 记录的滤波概率。",
+      "search": "候选 2/3 个状态，小样本先共享方差。初值与重启次数固定，核对状态占比。",
+      "protect": "训练期作为下游输入时采用前向折外状态。禁全期平滑、未来牛熊命名和按最终表现重排状态。",
+      "use": "可作为 LM01、LM16 的状态分层或附加特征，需与无状态模型比较。",
+      "refs": "TPR29 LEAK",
+      "name": "隐马尔可夫模型 / 状态空间滤波",
+      "mode": "中频",
+      "group": "状态估计"
+    },
+    {
+      "id": "M15",
+      "role": "直接预测",
+      "shape": "标准化时点特征与缺失指示，可扩展为成对共享网络。",
+      "objective": "单任务按定义接回归、二元或多元交叉熵、配对排序头。不同单位的损失不可直接相加。",
+      "search": "候选 1/2 个隐藏层、宽度 16/32、丢弃率 0.1/0.3。学习率先固定 0.001，以内层较晚段早停。",
+      "protect": "按独立交易日和事件数控制容量，固定种子组，不选最好一次。保留浅层线性对照。",
+      "use": "LM03、LM08 可用概率头，LM07 用共享打分器。LM20 另建分位与尾均值联合头。",
+      "refs": "TPR19 LES",
+      "name": "浅层 MLP",
+      "mode": "中频",
+      "group": "直接预测"
+    },
+    {
+      "id": "M16",
+      "role": "表征",
+      "shape": "每折数值矩阵与缺失掩码，先用该训练折统计量变换。",
+      "objective": "PCA 最大化保留方差，自编码器仅对可观测项计算重构损失。再把编码交给下游。",
+      "search": "候选 4/8/16 维且不超过有效秩。浅层自编码器可试丢弃率 0/0.2。",
+      "protect": "每一内层训练段重新拟合填补、缩放与编码器，验证段只变换。用下游验证损失选维度，不以重构误差代替。",
+      "use": "可接 LM01 或 LM05 等任务。原始特征、压缩表征、两者联合须在相同样本消融。",
+      "refs": "LEAK ARB",
+      "name": "训练折 PCA / 自编码器",
+      "mode": "中频",
+      "group": "表征"
+    },
+    {
+      "id": "M17",
+      "role": "组合",
+      "shape": "样本 × 同任务基模型的因果时间折外预测。每行各模型的目标、时点、尺度要一致。",
+      "objective": "用浅层岭回归或逻辑回归拟合已成熟的折外分数。保留简单均值对照。",
+      "search": "候选 2/3 个基模型，元层 α=1/10 或 C=0.1/1。先固定候选集。",
+      "protect": "显式生成前向折外矩阵并弃去无历史的首段。每批基模型调参也只能看其前的资料。不要用默认随机折或样本内预测。",
+      "use": "同一 LH01 或 LM01 内部分别组合。若后续校准，另留更晚独立段且保证最终测试完全封存。",
+      "refs": "TPR3 LEAK",
+      "name": "时间折外 Stacking",
+      "mode": "双频",
+      "group": "组合"
+    },
+    {
+      "id": "M18",
+      "role": "校准",
+      "shape": "冻结分类器在独立后续校准窗或严格前向折外生成的 logits/分数，与成熟真值配对。",
+      "objective": "温度缩放拟合单一正温度以降低对数损失。保序回归拟合单调概率映射。",
+      "search": "优先未校准对照与单温度。可在 0.25 至 4 内拟合温度。二分类样本充足再试保序。",
+      "protect": "校准数据不能参与该行基础分类器拟合。另用更晚时段验证，类别稀少时避免保序与阈值联合搜索。",
+      "use": "LM03、LM08、LM34、LM37 及同类概率任务。检验 Brier、对数损失和可靠性，不将校准解释为新增方向信号。",
+      "refs": "CAL LEAK",
+      "name": "温度缩放 / 保序回归校准",
+      "mode": "双频",
+      "group": "校准"
+    }
+  ],
+  "windows": [
+    {
+      "id": "HA",
+      "mode": "hf",
+      "name": "连续盘口",
+      "block": 10,
+      "unit": "交易日",
+      "group": "市场交易日整体分折，同一时刻所有股票同侧。连续段、停牌和午间缺口分别重置滚动状态。序列只向过去看。",
+      "guard": "事件顺序与实际收到顺序分开。对 h 帧逐个取真实终点。秒窗需确认消息已齐备。标签或回报超出边界时按完整预测批次净化，不能把一秒当一行。",
+      "stress": "分时段、价差档、活跃度和延迟分层。把输入整体再延迟一个有效帧，和原设计比较。",
+      "folds": [
+        {
+          "fold": 1,
+          "train": [
+            1,
+            40
+          ],
+          "validate": [
+            41,
+            50
+          ],
+          "inner": [
+            {
+              "train": [
+                1,
+                25
+              ],
+              "validate": [
+                26,
+                30
+              ]
+            },
+            {
+              "train": [
+                1,
+                30
+              ],
+              "validate": [
+                31,
+                35
+              ]
+            },
+            {
+              "train": [
+                1,
+                35
+              ],
+              "validate": [
+                36,
+                40
+              ]
+            }
+          ]
+        },
+        {
+          "fold": 2,
+          "train": [
+            1,
+            50
+          ],
+          "validate": [
+            51,
+            60
+          ],
+          "inner": [
+            {
+              "train": [
+                1,
+                35
+              ],
+              "validate": [
+                36,
+                40
+              ]
+            },
+            {
+              "train": [
+                1,
+                40
+              ],
+              "validate": [
+                41,
+                45
+              ]
+            },
+            {
+              "train": [
+                1,
+                45
+              ],
+              "validate": [
+                46,
+                50
+              ]
+            }
+          ]
+        },
+        {
+          "fold": 3,
+          "train": [
+            1,
+            60
+          ],
+          "validate": [
+            61,
+            70
+          ],
+          "inner": [
+            {
+              "train": [
+                1,
+                45
+              ],
+              "validate": [
+                46,
+                50
+              ]
+            },
+            {
+              "train": [
+                1,
+                50
+              ],
+              "validate": [
+                51,
+                55
+              ]
+            },
+            {
+              "train": [
+                1,
+                55
+              ],
+              "validate": [
+                56,
+                60
+              ]
+            }
+          ]
+        },
+        {
+          "fold": 4,
+          "train": [
+            1,
+            70
+          ],
+          "validate": [
+            71,
+            80
+          ],
+          "inner": [
+            {
+              "train": [
+                1,
+                55
+              ],
+              "validate": [
+                56,
+                60
+              ]
+            },
+            {
+              "train": [
+                1,
+                60
+              ],
+              "validate": [
+                61,
+                65
+              ]
+            },
+            {
+              "train": [
+                1,
+                65
+              ],
+              "validate": [
+                66,
+                70
+              ]
+            }
+          ]
+        }
+      ],
+      "final": [
+        81,
+        100
+      ]
+    },
+    {
+      "id": "HB",
+      "mode": "hf",
+      "name": "开盘集合竞价",
+      "block": 24,
+      "unit": "开盘日",
+      "group": "同一开盘日全市场及同一股票的各盘前截点同折。每个截点独立计时。把例行、延迟开盘、复牌和首次上市分开。",
+      "guard": "只用截点前真实到达的试撮或订单失衡消息。禁用盘后汇总、当日首撮和连续交易盘口。先标期限内是否正量撮合，条件价量只看符合条件的场次。",
+      "stress": "按市场、盘口更新密度、延后场次检查覆盖与误差。对照盘前最后可见参考值。",
+      "folds": [
+        {
+          "fold": 1,
+          "train": [
+            1,
+            96
+          ],
+          "validate": [
+            97,
+            120
+          ],
+          "inner": [
+            {
+              "train": [
+                1,
+                60
+              ],
+              "validate": [
+                61,
+                72
+              ]
+            },
+            {
+              "train": [
+                1,
+                72
+              ],
+              "validate": [
+                73,
+                84
+              ]
+            },
+            {
+              "train": [
+                1,
+                84
+              ],
+              "validate": [
+                85,
+                96
+              ]
+            }
+          ]
+        },
+        {
+          "fold": 2,
+          "train": [
+            1,
+            120
+          ],
+          "validate": [
+            121,
+            144
+          ],
+          "inner": [
+            {
+              "train": [
+                1,
+                84
+              ],
+              "validate": [
+                85,
+                96
+              ]
+            },
+            {
+              "train": [
+                1,
+                96
+              ],
+              "validate": [
+                97,
+                108
+              ]
+            },
+            {
+              "train": [
+                1,
+                108
+              ],
+              "validate": [
+                109,
+                120
+              ]
+            }
+          ]
+        },
+        {
+          "fold": 3,
+          "train": [
+            1,
+            144
+          ],
+          "validate": [
+            145,
+            168
+          ],
+          "inner": [
+            {
+              "train": [
+                1,
+                108
+              ],
+              "validate": [
+                109,
+                120
+              ]
+            },
+            {
+              "train": [
+                1,
+                120
+              ],
+              "validate": [
+                121,
+                132
+              ]
+            },
+            {
+              "train": [
+                1,
+                132
+              ],
+              "validate": [
+                133,
+                144
+              ]
+            }
+          ]
+        },
+        {
+          "fold": 4,
+          "train": [
+            1,
+            168
+          ],
+          "validate": [
+            169,
+            192
+          ],
+          "inner": [
+            {
+              "train": [
+                1,
+                132
+              ],
+              "validate": [
+                133,
+                144
+              ]
+            },
+            {
+              "train": [
+                1,
+                144
+              ],
+              "validate": [
+                145,
+                156
+              ]
+            },
+            {
+              "train": [
+                1,
+                156
+              ],
+              "validate": [
+                157,
+                168
+              ]
+            }
+          ]
+        }
+      ],
+      "final": [
+        193,
+        240
+      ]
+    },
+    {
+      "id": "HC",
+      "mode": "hf",
+      "name": "委托与执行",
+      "block": 12,
+      "unit": "交易日",
+      "group": "按最初决策日分块。母单、改撤链、子单及所有版本共用分组键。每个预测时点只用彼时状态。跨界的整条链剔除或按预登记规则隔离。",
+      "guard": "需真实受理、执行和撤单生效日志。观察到撤单与记录中断分别处理。固定时限目标要等完整随访批次，再按已知竞争事件与删失规则计分。",
+      "stress": "分价格位置、规模、历史下单政策与场所报告覆盖。比较受理、首成、全成分母，禁止由触价推算成交。",
+      "folds": [
+        {
+          "fold": 1,
+          "train": [
+            1,
+            48
+          ],
+          "validate": [
+            49,
+            60
+          ],
+          "inner": [
+            {
+              "train": [
+                1,
+                30
+              ],
+              "validate": [
+                31,
+                36
+              ]
+            },
+            {
+              "train": [
+                1,
+                36
+              ],
+              "validate": [
+                37,
+                42
+              ]
+            },
+            {
+              "train": [
+                1,
+                42
+              ],
+              "validate": [
+                43,
+                48
+              ]
+            }
+          ]
+        },
+        {
+          "fold": 2,
+          "train": [
+            1,
+            60
+          ],
+          "validate": [
+            61,
+            72
+          ],
+          "inner": [
+            {
+              "train": [
+                1,
+                42
+              ],
+              "validate": [
+                43,
+                48
+              ]
+            },
+            {
+              "train": [
+                1,
+                48
+              ],
+              "validate": [
+                49,
+                54
+              ]
+            },
+            {
+              "train": [
+                1,
+                54
+              ],
+              "validate": [
+                55,
+                60
+              ]
+            }
+          ]
+        },
+        {
+          "fold": 3,
+          "train": [
+            1,
+            72
+          ],
+          "validate": [
+            73,
+            84
+          ],
+          "inner": [
+            {
+              "train": [
+                1,
+                54
+              ],
+              "validate": [
+                55,
+                60
+              ]
+            },
+            {
+              "train": [
+                1,
+                60
+              ],
+              "validate": [
+                61,
+                66
+              ]
+            },
+            {
+              "train": [
+                1,
+                66
+              ],
+              "validate": [
+                67,
+                72
+              ]
+            }
+          ]
+        },
+        {
+          "fold": 4,
+          "train": [
+            1,
+            84
+          ],
+          "validate": [
+            85,
+            96
+          ],
+          "inner": [
+            {
+              "train": [
+                1,
+                66
+              ],
+              "validate": [
+                67,
+                72
+              ]
+            },
+            {
+              "train": [
+                1,
+                72
+              ],
+              "validate": [
+                73,
+                78
+              ]
+            },
+            {
+              "train": [
+                1,
+                78
+              ],
+              "validate": [
+                79,
+                84
+              ]
+            }
+          ]
+        }
+      ],
+      "final": [
+        97,
+        120
+      ]
+    },
+    {
+      "id": "HD",
+      "mode": "hf",
+      "name": "成交后与全单结果",
+      "block": 12,
+      "unit": "交易日",
+      "group": "按母单最早决策日归组。同笔执行的多期限、相关委托与后续行情不跨折。LH30–33 以有效成交为条件，LH34 保留全部合格受理委托。",
+      "guard": "成交回报延迟、各期限价格及必要费用都计入结果可见时间。按量任务预留整个委托窗 W 和后续 τ。对无成交、行情丢失、跨段各设状态。",
+      "stress": "分主动或被动、买卖方向、成交比例和延迟检查符号。成交后目标不能直接代表全体挂单的价值。",
+      "folds": [
+        {
+          "fold": 1,
+          "train": [
+            1,
+            48
+          ],
+          "validate": [
+            49,
+            60
+          ],
+          "inner": [
+            {
+              "train": [
+                1,
+                30
+              ],
+              "validate": [
+                31,
+                36
+              ]
+            },
+            {
+              "train": [
+                1,
+                36
+              ],
+              "validate": [
+                37,
+                42
+              ]
+            },
+            {
+              "train": [
+                1,
+                42
+              ],
+              "validate": [
+                43,
+                48
+              ]
+            }
+          ]
+        },
+        {
+          "fold": 2,
+          "train": [
+            1,
+            60
+          ],
+          "validate": [
+            61,
+            72
+          ],
+          "inner": [
+            {
+              "train": [
+                1,
+                42
+              ],
+              "validate": [
+                43,
+                48
+              ]
+            },
+            {
+              "train": [
+                1,
+                48
+              ],
+              "validate": [
+                49,
+                54
+              ]
+            },
+            {
+              "train": [
+                1,
+                54
+              ],
+              "validate": [
+                55,
+                60
+              ]
+            }
+          ]
+        },
+        {
+          "fold": 3,
+          "train": [
+            1,
+            72
+          ],
+          "validate": [
+            73,
+            84
+          ],
+          "inner": [
+            {
+              "train": [
+                1,
+                54
+              ],
+              "validate": [
+                55,
+                60
+              ]
+            },
+            {
+              "train": [
+                1,
+                60
+              ],
+              "validate": [
+                61,
+                66
+              ]
+            },
+            {
+              "train": [
+                1,
+                66
+              ],
+              "validate": [
+                67,
+                72
+              ]
+            }
+          ]
+        },
+        {
+          "fold": 4,
+          "train": [
+            1,
+            84
+          ],
+          "validate": [
+            85,
+            96
+          ],
+          "inner": [
+            {
+              "train": [
+                1,
+                66
+              ],
+              "validate": [
+                67,
+                72
+              ]
+            },
+            {
+              "train": [
+                1,
+                72
+              ],
+              "validate": [
+                73,
+                78
+              ]
+            },
+            {
+              "train": [
+                1,
+                78
+              ],
+              "validate": [
+                79,
+                84
+              ]
+            }
+          ]
+        }
+      ],
+      "final": [
+        97,
+        120
+      ]
+    },
+    {
+      "id": "MA",
+      "mode": "mf",
+      "name": "个股表现与路径",
+      "block": 120,
+      "unit": "交易日",
+      "group": "按市场日期保持全股票池同步。每个期限各自留完整路径，滚动特征可借用更早历史。分钟级仍按交易日划分，隔夜与跨段要先定义。",
+      "guard": "默认 e=t+1、f=e+h。切掉跨边界标签不能只跳 h 行。风险水平、波动阈值与缩放仅从过去估计。除权、停牌与退市均须有当时版本和结局处置。",
+      "stress": "分波动、趋势与流动性报告全体和子组结果。对重叠窗口另用不重叠起点做敏感性检查。",
+      "folds": [
+        {
+          "fold": 1,
+          "train": [
+            1,
+            480
+          ],
+          "validate": [
+            481,
+            600
+          ],
+          "inner": [
+            {
+              "train": [
+                1,
+                300
+              ],
+              "validate": [
+                301,
+                360
+              ]
+            },
+            {
+              "train": [
+                1,
+                360
+              ],
+              "validate": [
+                361,
+                420
+              ]
+            },
+            {
+              "train": [
+                1,
+                420
+              ],
+              "validate": [
+                421,
+                480
+              ]
+            }
+          ]
+        },
+        {
+          "fold": 2,
+          "train": [
+            1,
+            600
+          ],
+          "validate": [
+            601,
+            720
+          ],
+          "inner": [
+            {
+              "train": [
+                1,
+                420
+              ],
+              "validate": [
+                421,
+                480
+              ]
+            },
+            {
+              "train": [
+                1,
+                480
+              ],
+              "validate": [
+                481,
+                540
+              ]
+            },
+            {
+              "train": [
+                1,
+                540
+              ],
+              "validate": [
+                541,
+                600
+              ]
+            }
+          ]
+        },
+        {
+          "fold": 3,
+          "train": [
+            1,
+            720
+          ],
+          "validate": [
+            721,
+            840
+          ],
+          "inner": [
+            {
+              "train": [
+                1,
+                540
+              ],
+              "validate": [
+                541,
+                600
+              ]
+            },
+            {
+              "train": [
+                1,
+                600
+              ],
+              "validate": [
+                601,
+                660
+              ]
+            },
+            {
+              "train": [
+                1,
+                660
+              ],
+              "validate": [
+                661,
+                720
+              ]
+            }
+          ]
+        },
+        {
+          "fold": 4,
+          "train": [
+            1,
+            840
+          ],
+          "validate": [
+            841,
+            960
+          ],
+          "inner": [
+            {
+              "train": [
+                1,
+                660
+              ],
+              "validate": [
+                661,
+                720
+              ]
+            },
+            {
+              "train": [
+                1,
+                720
+              ],
+              "validate": [
+                721,
+                780
+              ]
+            },
+            {
+              "train": [
+                1,
+                780
+              ],
+              "validate": [
+                781,
+                840
+              ]
+            }
+          ]
+        }
+      ],
+      "final": [
+        961,
+        1200
+      ]
+    },
+    {
+      "id": "MB",
+      "mode": "mf",
+      "name": "截面排名与相对价值",
+      "block": 120,
+      "unit": "交易日",
+      "group": "每个市场、决策时间、期限的同步截面保持完整。配对、同行、图邻居和同一排名查询组不得跨折。仅使用 t 已知的历史成分和边。",
+      "guard": "全组以最晚合法结果时间封口。不能按未来存续名单重排。行业和权重在 t 冻结，滚动 β、对冲比及 PCA 只能用当时可用历史。排名各截面独立。",
+      "stress": "分产业、市值、覆盖度检查。另设未见股票或行业迁移测试，继续遵守时间顺序，不能代替未来时间测试。",
+      "folds": [
+        {
+          "fold": 1,
+          "train": [
+            1,
+            480
+          ],
+          "validate": [
+            481,
+            600
+          ],
+          "inner": [
+            {
+              "train": [
+                1,
+                300
+              ],
+              "validate": [
+                301,
+                360
+              ]
+            },
+            {
+              "train": [
+                1,
+                360
+              ],
+              "validate": [
+                361,
+                420
+              ]
+            },
+            {
+              "train": [
+                1,
+                420
+              ],
+              "validate": [
+                421,
+                480
+              ]
+            }
+          ]
+        },
+        {
+          "fold": 2,
+          "train": [
+            1,
+            600
+          ],
+          "validate": [
+            601,
+            720
+          ],
+          "inner": [
+            {
+              "train": [
+                1,
+                420
+              ],
+              "validate": [
+                421,
+                480
+              ]
+            },
+            {
+              "train": [
+                1,
+                480
+              ],
+              "validate": [
+                481,
+                540
+              ]
+            },
+            {
+              "train": [
+                1,
+                540
+              ],
+              "validate": [
+                541,
+                600
+              ]
+            }
+          ]
+        },
+        {
+          "fold": 3,
+          "train": [
+            1,
+            720
+          ],
+          "validate": [
+            721,
+            840
+          ],
+          "inner": [
+            {
+              "train": [
+                1,
+                540
+              ],
+              "validate": [
+                541,
+                600
+              ]
+            },
+            {
+              "train": [
+                1,
+                600
+              ],
+              "validate": [
+                601,
+                660
+              ]
+            },
+            {
+              "train": [
+                1,
+                660
+              ],
+              "validate": [
+                661,
+                720
+              ]
+            }
+          ]
+        },
+        {
+          "fold": 4,
+          "train": [
+            1,
+            840
+          ],
+          "validate": [
+            841,
+            960
+          ],
+          "inner": [
+            {
+              "train": [
+                1,
+                660
+              ],
+              "validate": [
+                661,
+                720
+              ]
+            },
+            {
+              "train": [
+                1,
+                720
+              ],
+              "validate": [
+                721,
+                780
+              ]
+            },
+            {
+              "train": [
+                1,
+                780
+              ],
+              "validate": [
+                781,
+                840
+              ]
+            }
+          ]
+        }
+      ],
+      "final": [
+        961,
+        1200
+      ]
+    },
+    {
+      "id": "MC",
+      "mode": "mf",
+      "name": "经营结果与财报预期",
+      "block": 6,
+      "unit": "自然季度",
+      "group": "按决策所在日历季度分块，按公司、目标财期、原始公告版本关联。月报、季报、跨两季结果单独评估。重复快照共用同一结局组。",
+      "guard": "首发、实际接收、解析完成取决于当时版本。冻结 t 前共识。不得将会计期末当作已披露时间。结果未完全发布的批次延后评价，不能仅保留早报公司。",
+      "stress": "台股月营收与美股季度资料分别建样本。比较首发与修订差异、无共识覆盖、新上市与退市公司。",
+      "folds": [
+        {
+          "fold": 1,
+          "train": [
+            1,
+            24
+          ],
+          "validate": [
+            25,
+            30
+          ],
+          "inner": [
+            {
+              "train": [
+                1,
+                15
+              ],
+              "validate": [
+                16,
+                18
+              ]
+            },
+            {
+              "train": [
+                1,
+                18
+              ],
+              "validate": [
+                19,
+                21
+              ]
+            },
+            {
+              "train": [
+                1,
+                21
+              ],
+              "validate": [
+                22,
+                24
+              ]
+            }
+          ]
+        },
+        {
+          "fold": 2,
+          "train": [
+            1,
+            30
+          ],
+          "validate": [
+            31,
+            36
+          ],
+          "inner": [
+            {
+              "train": [
+                1,
+                21
+              ],
+              "validate": [
+                22,
+                24
+              ]
+            },
+            {
+              "train": [
+                1,
+                24
+              ],
+              "validate": [
+                25,
+                27
+              ]
+            },
+            {
+              "train": [
+                1,
+                27
+              ],
+              "validate": [
+                28,
+                30
+              ]
+            }
+          ]
+        },
+        {
+          "fold": 3,
+          "train": [
+            1,
+            36
+          ],
+          "validate": [
+            37,
+            42
+          ],
+          "inner": [
+            {
+              "train": [
+                1,
+                27
+              ],
+              "validate": [
+                28,
+                30
+              ]
+            },
+            {
+              "train": [
+                1,
+                30
+              ],
+              "validate": [
+                31,
+                33
+              ]
+            },
+            {
+              "train": [
+                1,
+                33
+              ],
+              "validate": [
+                34,
+                36
+              ]
+            }
+          ]
+        },
+        {
+          "fold": 4,
+          "train": [
+            1,
+            42
+          ],
+          "validate": [
+            43,
+            48
+          ],
+          "inner": [
+            {
+              "train": [
+                1,
+                33
+              ],
+              "validate": [
+                34,
+                36
+              ]
+            },
+            {
+              "train": [
+                1,
+                36
+              ],
+              "validate": [
+                37,
+                39
+              ]
+            },
+            {
+              "train": [
+                1,
+                39
+              ],
+              "validate": [
+                40,
+                42
+              ]
+            }
+          ]
+        }
+      ],
+      "final": [
+        49,
+        60
+      ]
+    },
+    {
+      "id": "MD",
+      "mode": "mf",
+      "name": "消息、财报反应与题材",
+      "block": 6,
+      "unit": "自然月",
+      "group": "按决策日历月分块。原消息、转载、同场法说、客户与供应商联动、多跨度反应绑定原始事件。题材广度按题材时点计一次。",
+      "guard": "公告前任务完全禁止公告原文。公告后任务从收到并处理完成以后的合格标记起算。跨时区先对齐 UTC。历史渠道、机构和关系图在决策时冻结。",
+      "stress": "按盘中或盘后、来源延迟与覆盖分层。延迟一段重算，排查新闻回填、存续偏差和转载造成的重复计数。",
+      "folds": [
+        {
+          "fold": 1,
+          "train": [
+            1,
+            24
+          ],
+          "validate": [
+            25,
+            30
+          ],
+          "inner": [
+            {
+              "train": [
+                1,
+                15
+              ],
+              "validate": [
+                16,
+                18
+              ]
+            },
+            {
+              "train": [
+                1,
+                18
+              ],
+              "validate": [
+                19,
+                21
+              ]
+            },
+            {
+              "train": [
+                1,
+                21
+              ],
+              "validate": [
+                22,
+                24
+              ]
+            }
+          ]
+        },
+        {
+          "fold": 2,
+          "train": [
+            1,
+            30
+          ],
+          "validate": [
+            31,
+            36
+          ],
+          "inner": [
+            {
+              "train": [
+                1,
+                21
+              ],
+              "validate": [
+                22,
+                24
+              ]
+            },
+            {
+              "train": [
+                1,
+                24
+              ],
+              "validate": [
+                25,
+                27
+              ]
+            },
+            {
+              "train": [
+                1,
+                27
+              ],
+              "validate": [
+                28,
+                30
+              ]
+            }
+          ]
+        },
+        {
+          "fold": 3,
+          "train": [
+            1,
+            36
+          ],
+          "validate": [
+            37,
+            42
+          ],
+          "inner": [
+            {
+              "train": [
+                1,
+                27
+              ],
+              "validate": [
+                28,
+                30
+              ]
+            },
+            {
+              "train": [
+                1,
+                30
+              ],
+              "validate": [
+                31,
+                33
+              ]
+            },
+            {
+              "train": [
+                1,
+                33
+              ],
+              "validate": [
+                34,
+                36
+              ]
+            }
+          ]
+        },
+        {
+          "fold": 4,
+          "train": [
+            1,
+            42
+          ],
+          "validate": [
+            43,
+            48
+          ],
+          "inner": [
+            {
+              "train": [
+                1,
+                33
+              ],
+              "validate": [
+                34,
+                36
+              ]
+            },
+            {
+              "train": [
+                1,
+                36
+              ],
+              "validate": [
+                37,
+                39
+              ]
+            },
+            {
+              "train": [
+                1,
+                39
+              ],
+              "validate": [
+                40,
+                42
+              ]
+            }
+          ]
+        }
+      ],
+      "final": [
+        49,
+        60
+      ]
+    }
+  ],
+  "protocol": [
+    {
+      "id": "T1",
+      "name": "先定义可预测的问题",
+      "items": [
+        {
+          "title": "一个主目标",
+          "body": "每次固定市场、股票池和历史成分、样本单位、决策 t、标签号、期限及单位、主指标、基线、最小有意义改进 δ、风险约束。不同市场、期限和目标分别建档，不能看完结果再挑目标。"
+        },
+        {
+          "title": "时间与身份",
+          "body": "特征最晚可用时间 x_ready≤t。保留原始发生、接收、解析和更正时间。建立 sample_id、group_id、观察窗、结果发生时刻、label_end、状态和数据版本。不能用未来是否成交、是否存续选择当时可用的输入。"
+        },
+        {
+          "title": "预留最终样本",
+          "body": "先把末段封存，禁止查看其特征分布、相关矩阵、标签比例或任何效果。训练和验证只在开发段逐步展开。台股与美股单独切分、对照、校准，合并研究须另定义迁移测试。"
+        },
+        {
+          "title": "区分三种证据",
+          "body": "先达到数据覆盖与定义要求，再检查相对基线的预测增量。预测通过后，成本、成交、容量和真实收益仍须另行验收。没有有效事件或合格标签时返回证据不足。"
+        }
+      ],
+      "refs": "TIME LCOMP",
+      "group": "训练流程"
+    },
+    {
+      "id": "T2",
+      "name": "外层评估与内层调参",
+      "items": [
+        {
+          "title": "时间顺序",
+          "body": "教学示例按 10 个等长时间块编号 1–10，前 8 块开发，9–10 块是一次最终验收。外层用前 4、5、6、7 块分别预测第 5、6、7、8 块。未来块在当折不可见。这是可调整的起点。"
+        },
+        {
+          "title": "每一折的内层",
+          "body": "每个外层训练窗结尾切出三个连续的半块作为三次内层验证。逐次只用其前面的样本拟合。每个候选须在相同的内层时点和分母计分。第一外折若有 40 个交易日，内层为 1–25 验 26–30、1–30 验 31–35、1–35 验 36–40。"
+        },
+        {
+          "title": "按时刻净化",
+          "body": "若验证窗为 [S,E)，训练需 t<S 且 label_end<S−g，验证需 S≤t<E 且 label_end<E。g 是预先指定的额外时间安全间隔，含时区，等号剔除。内层末端还要满足外层训练边界。关联组不跨界，先按完整观察期限清除边缘批次，不能只留下较早揭晓的正例。"
+        },
+        {
+          "title": "间隔与期限",
+          "body": "不以 h 行代替实际时间。额外安全间隔按数据延迟、时间戳误差和相关性预设，可为零。严格单向训练没有验证之后的训练行。若另做双向切分，须额外排除验证之后受影响的训练窗，本方案不使用双向切分。"
+        },
+        {
+          "title": "样本不够时",
+          "body": "图中区间均为净化前名义范围。若内层半块短于标签成熟期、缺类别、删失过多或合格事件过少，扩展历史与时间块、减少内层次数或缩小研究范围，并重新登记。不能挤占封存段或随机拆行补数。"
+        }
+      ],
+      "refs": "TRCV TIME NEST",
+      "group": "训练流程"
+    },
+    {
+      "id": "T3",
+      "name": "每折重做特征和模型选择",
+      "items": [
+        {
+          "title": "按时间准备数据",
+          "body": "先按当时世界重建特征，再对训练窗拟合缺失处理、缩尾、标准化、类别词表、PCA、行业中性化及模型。验证只 transform。横截面秩可用该时点全部已到齐的标的，禁止未来成分与迟到值。"
+        },
+        {
+          "title": "控制候选规模",
+          "body": "先看无信息对照，再用核心列。按来源和经济含义逐组加入扩展列。扩展列是消融池，不要求全部同时入模。保持同一批有效样本另报覆盖变化。原始序列、订单、竞价、事件和文本单独列出，未获数据时暂停对应子任务。"
+        },
+        {
+          "title": "将 FS01–FS06 放回内层",
+          "body": "每个内层训练窗独立做质量、恒等式、相关组与代表列筛选。凡用到 Y 的相关、消融与重要性，只能在该训练窗内部更早的子折上估计。内层验证比较整套方案。禁止把全样本筛出的名单带回前折。"
+        },
+        {
+          "title": "重拟合",
+          "body": "内层定下超参数、候选规则及选列方法后，在该外层训练段从头拟合。一次性生成其后的外层折外预测。外层不同折选列可不同，报告入选频率。若需要固定名单，事前只用最初开发训练部分定义。"
+        }
+      ],
+      "refs": "LEAK NEST",
+      "group": "训练流程"
+    },
+    {
+      "id": "T4",
+      "name": "搜索参数与防止过拟合",
+      "items": [
+        {
+          "title": "搜索预算",
+          "body": "示例为每个市场 × 标签 × 期限最多 24 套非基线配置，覆盖所有候选模型和特征变体，每个外折重放同一规则。先固定首选模型与对照，再对学习率、正则等量级参数作对数随机搜索，对深度、窗口等用有限集合。记录种子、失败与重复，不以预算耗尽为达标。"
+        },
+        {
+          "title": "怎样选择",
+          "body": "先排除覆盖、算力、延迟或风险不合格者。统一将损失取负、分数保持原方向，按预定的折权重汇总内层验证分数。选离最优不超过事前容差 η 的最简单模型，依次少数据源、少列、较低复杂度和延迟。η 与对基线的最小改进 δ 分开设定。"
+        },
+        {
+          "title": "早停与正则",
+          "body": "把内层训练尾部单独留作早停并再次净化，内层验证只评分。若样本不足，改用预先固定轮数。重拟合用内层选定轮数的中位数或预登记规则。神经网络限制深度、权重衰减、丢弃率和梯度范数，树模型限制叶子、深度、叶内有效样本和学习率。"
+        },
+        {
+          "title": "校准与堆叠",
+          "body": "需要 M17/M18 时，在当前训练部分用更早历史逐次产生诚实的折外分数。每次基模型的参数选择也只用该次更早数据。按时间依次拟合组合、校准与决策阈值，避免同一行自拟合。留出尾段不足就省去附加层。"
+        },
+        {
+          "title": "多重尝试",
+          "body": "把标签、期限、特征组、模型和搜索次数记在同一实验台账。若跨多个假设挑优，预登记检验族并对有效的配对检验作多重校正，或以全新的外部时段复核。重复看外层后改方法会消耗其独立性，不能继续用该段作最终验收。"
+        }
+      ],
+      "refs": "TRSEARCH TRSEL CAL",
+      "group": "训练流程"
+    },
+    {
+      "id": "T5",
+      "name": "防未来函数与反例",
+      "items": [
+        {
+          "title": "特征的时点",
+          "body": "禁止 X 使用 shift(−1)、居中窗口、全样本均值、从未来向前填补 bfill、事后修订值、全日成交量和全日最高价。固定 t 只连接 available_at≤t 的版本。可用回看窗口必须按股票和连续段排序。未来量仅能出现在独立标签构造中。"
+        },
+        {
+          "title": "标签的时点",
+          "body": "LM01 在第 100 日收盘后预测，h=5 从第 101 日标记到第 106 日。第 105 日开始验证时，虽然决策在过去，这行的答案仍未知，必须剔除。即使价格已发生，若费用或确认延迟，同样看最晚可见时间。"
+        },
+        {
+          "title": "截面与数据版本",
+          "body": "交易日内不能先用当天收盘量筛选早盘股票池。历史成分要包含后来退出者。财报取对应决策时点已可见的版本，文本、共识与关系图按首次来源留存。台股用当地盘别与日期，美股区分夏令时、半日市与场所，统一 UTC 后再按各自日历划分。"
+        },
+        {
+          "title": "前缀不变性",
+          "body": "未来实现验收时，固定截点 t，只保留当时可见的输入重算 X，必须等于完整库按时点回放所得的 X。改动 t 之后的价格、修订和股票池，早期特征及训练参数不应变化。只比较已成熟的旧标签。"
+        },
+        {
+          "title": "封存与负对照",
+          "body": "冻结配置后任意改写封存段，开发期选择、折外分数和参数必须不变。对同步截面内部或按完整时间块错配标签做负对照，若仍能稳定领先应暂停排查。负对照通过也不能证明完全无泄漏。"
+        }
+      ],
+      "refs": "LEAK TIME",
+      "group": "训练流程"
+    },
+    {
+      "id": "T6",
+      "name": "评价、复核与最终验收",
+      "items": [
+        {
+          "title": "相同口径计分",
+          "body": "每个任务只指定一个主要指标。高频同时记录独立交易日、委托或成交分母与事件覆盖，不能让活跃标的支配全部证据。中频按日期或完整事件组聚合。缺类别、无对照、无可排序截面或无可比事件返回不可估。"
+        },
+        {
+          "title": "计算增量",
+          "body": "同一时段与基线配对。损失越小越好时 Δ=L基线−L候选，分数越大越好时 Δ=S候选−S基线。报告各外折、平均、最弱折和子组，按连续交易日或披露批次分块重采样，覆盖重叠期限。折数不等于独立样本数。"
+        },
+        {
+          "title": "开发验收示例",
+          "body": "仅在数据审计通过、覆盖满足预登记门槛、配对增量 95% 区间下界超过 δ、至少三折改善且关键子群未超过预设退化限度时，才列候选。四折只是设计起点。分块太少、漂移或结局稀缺时标证据不足。该区间不是对自适应调参的完全修正。"
+        },
+        {
+          "title": "封存验收",
+          "body": "在前八块按同一预登记规则重做内层选择并冻结超参数、输入版本、特征、阈值和对照。净化后一次重拟合，预测第九至十块，不再调参。失败原样记录，若据此重做方案，需要新的未来数据作独立终验。"
+        },
+        {
+          "title": "留档",
+          "body": "每行折外预测保存样本与组 ID、市场、标签、期限、第一可用时刻、版本、折、真实结果状态、基线和候选值。报告纳入与剔除原因、参数搜索轨迹、计算成本和失败案例。研究状态限方法设计、待补资料、可评价、未通过、证据不足、通过预测验收。"
+        }
+      ],
+      "refs": "BLOCK MULTI BY",
+      "group": "训练流程"
+    }
+  ],
+  "by_feature": [
+    {
+      "key": "hf_elapsed_s",
+      "mode": "hf",
+      "group": "采样",
+      "meaning": "相邻快照相隔多久，可标出停顿或不规则抽样。",
+      "core": "LH03 LH26",
+      "extra": "LH04 LH24"
+    },
+    {
+      "key": "hf_snapshot_rate_8",
+      "mode": "hf",
+      "group": "采样",
+      "meaning": "过去八次更新的每秒观察频率。",
+      "core": "LH04 LH06 LH26",
+      "extra": "LH21"
+    },
+    {
+      "key": "hf_interval_cv_8",
+      "mode": "hf",
+      "group": "采样",
+      "meaning": "报价采样节奏的不均匀程度。",
+      "core": "",
+      "extra": "LH04 LH26"
+    },
+    {
+      "key": "hf_spread_bp",
+      "mode": "hf",
+      "group": "报价",
+      "meaning": "立即跨过双边报价的相对价差。",
+      "core": "LH01 LH02 LH03 LH04 LH05 LH06 LH07 LH08 LH10 LH21 LH22 LH24 LH25 LH26 LH27 LH28 LH29 LH30 LH32 LH33 LH34",
+      "extra": ""
+    },
+    {
+      "key": "hf_spread_change",
+      "mode": "hf",
+      "group": "报价",
+      "meaning": "价差在扩张还是收缩。",
+      "core": "LH08",
+      "extra": ""
+    },
+    {
+      "key": "hf_spread_z",
+      "mode": "hf",
+      "group": "报价",
+      "meaning": "当前价差相对先前常态有多异常。",
+      "core": "LH08 LH10",
+      "extra": ""
+    },
+    {
+      "key": "hf_weighted_mid_gap",
+      "mode": "hf",
+      "group": "报价",
+      "meaning": "以对侧最优挂量加权后的报价重心相对中价的偏离。",
+      "core": "LH29 LH32",
+      "extra": "LH01 LH03 LH30"
+    },
+    {
+      "key": "hf_depth_l1",
+      "mode": "hf",
+      "group": "五档形状",
+      "meaning": "最优双边合计挂量。",
+      "core": "LH01 LH02 LH03 LH04 LH08 LH21 LH24 LH27 LH29",
+      "extra": ""
+    },
+    {
+      "key": "hf_bid_depth_5",
+      "mode": "hf",
+      "group": "五档形状",
+      "meaning": "五档内可见买方承接量。",
+      "core": "LH09 LH10 LH22 LH23 LH28",
+      "extra": "LH34"
+    },
+    {
+      "key": "hf_ask_depth_5",
+      "mode": "hf",
+      "group": "五档形状",
+      "meaning": "五档内可见卖方供应量。",
+      "core": "LH09 LH10 LH22 LH23 LH28",
+      "extra": "LH34"
+    },
+    {
+      "key": "hf_imbalance_l1",
+      "mode": "hf",
+      "group": "五档形状",
+      "meaning": "前 1 档累计队列不平衡，正值表示该深度买方挂量较多。",
+      "core": "LH01 LH03 LH05 LH21 LH24 LH25 LH29 LH30 LH31 LH32 LH33 LH34",
+      "extra": "LH04"
+    },
+    {
+      "key": "hf_imbalance_l2",
+      "mode": "hf",
+      "group": "五档形状",
+      "meaning": "前 2 档累计队列不平衡，正值表示该深度买方挂量较多。",
+      "core": "",
+      "extra": "LH01"
+    },
+    {
+      "key": "hf_imbalance_l3",
+      "mode": "hf",
+      "group": "五档形状",
+      "meaning": "前 3 档累计队列不平衡，正值表示该深度买方挂量较多。",
+      "core": "",
+      "extra": "LH01"
+    },
+    {
+      "key": "hf_imbalance_l4",
+      "mode": "hf",
+      "group": "五档形状",
+      "meaning": "前 4 档累计队列不平衡，正值表示该深度买方挂量较多。",
+      "core": "",
+      "extra": "LH01"
+    },
+    {
+      "key": "hf_imbalance_l5",
+      "mode": "hf",
+      "group": "五档形状",
+      "meaning": "前 5 档累计队列不平衡，正值表示该深度买方挂量较多。",
+      "core": "LH09 LH23",
+      "extra": "LH01"
+    },
+    {
+      "key": "hf_imbalance_weighted",
+      "mode": "hf",
+      "group": "五档形状",
+      "meaning": "按档位倒数衰减的买卖压力，近档占比更高。",
+      "core": "",
+      "extra": "LH01 LH22 LH28"
+    },
+    {
+      "key": "hf_near_far_imb_gap",
+      "mode": "hf",
+      "group": "五档形状",
+      "meaning": "第一档与后四档的压力差，正值表示买方相对优势更集中在第一档。",
+      "core": "",
+      "extra": "LH09 LH10 LH32"
+    },
+    {
+      "key": "hf_top_depth_share",
+      "mode": "hf",
+      "group": "五档形状",
+      "meaning": "双边五档中有多少数量位于最优档。",
+      "core": "LH09",
+      "extra": "LH08"
+    },
+    {
+      "key": "hf_imbalance_slope",
+      "mode": "hf",
+      "group": "五档形状",
+      "meaning": "五个单档压力对档位的最小二乘斜率，正值表示越往外层买方相对越强。",
+      "core": "",
+      "extra": "LH09"
+    },
+    {
+      "key": "hf_bid_touch_share",
+      "mode": "hf",
+      "group": "五档形状",
+      "meaning": "买方最优档数量占该侧五档的比例。",
+      "core": "",
+      "extra": "LH08 LH09 LH29"
+    },
+    {
+      "key": "hf_bid_hhi",
+      "mode": "hf",
+      "group": "五档形状",
+      "meaning": "买方挂量集中度，接近 1 时单档占优。",
+      "core": "",
+      "extra": "LH09"
+    },
+    {
+      "key": "hf_bid_centroid",
+      "mode": "hf",
+      "group": "五档形状",
+      "meaning": "买方按量加权的平均档位，越大表示挂量越靠后。",
+      "core": "",
+      "extra": "LH09 LH27"
+    },
+    {
+      "key": "hf_bid_width",
+      "mode": "hf",
+      "group": "五档形状",
+      "meaning": "买方五档价格跨度，反映覆盖的价格区间。",
+      "core": "",
+      "extra": "LH07"
+    },
+    {
+      "key": "hf_bid_max_gap",
+      "mode": "hf",
+      "group": "五档形状",
+      "meaning": "买方相邻两档最大空隙，提示潜在跳价区间。",
+      "core": "",
+      "extra": "LH07"
+    },
+    {
+      "key": "hf_bid_vwap_gap",
+      "mode": "hf",
+      "group": "五档形状",
+      "meaning": "买方全五档量加权价格离最优报价的距离。",
+      "core": "",
+      "extra": "LH27 LH28"
+    },
+    {
+      "key": "hf_walk_sell",
+      "mode": "hf",
+      "group": "静态成本",
+      "meaning": "主动卖出穿透买盘的静态成本，含半边价差。",
+      "core": "LH27",
+      "extra": "LH28 LH29"
+    },
+    {
+      "key": "hf_ask_touch_share",
+      "mode": "hf",
+      "group": "五档形状",
+      "meaning": "卖方最优档数量占该侧五档的比例。",
+      "core": "",
+      "extra": "LH08 LH09 LH29"
+    },
+    {
+      "key": "hf_ask_hhi",
+      "mode": "hf",
+      "group": "五档形状",
+      "meaning": "卖方挂量集中度，接近 1 时单档占优。",
+      "core": "",
+      "extra": "LH09"
+    },
+    {
+      "key": "hf_ask_centroid",
+      "mode": "hf",
+      "group": "五档形状",
+      "meaning": "卖方按量加权的平均档位，越大表示挂量越靠后。",
+      "core": "",
+      "extra": "LH09 LH27"
+    },
+    {
+      "key": "hf_ask_width",
+      "mode": "hf",
+      "group": "五档形状",
+      "meaning": "卖方五档价格跨度，反映覆盖的价格区间。",
+      "core": "",
+      "extra": "LH07"
+    },
+    {
+      "key": "hf_ask_max_gap",
+      "mode": "hf",
+      "group": "五档形状",
+      "meaning": "卖方相邻两档最大空隙，提示潜在跳价区间。",
+      "core": "",
+      "extra": "LH07"
+    },
+    {
+      "key": "hf_ask_vwap_gap",
+      "mode": "hf",
+      "group": "五档形状",
+      "meaning": "卖方全五档量加权价格离最优报价的距离。",
+      "core": "",
+      "extra": "LH27 LH28"
+    },
+    {
+      "key": "hf_walk_buy",
+      "mode": "hf",
+      "group": "静态成本",
+      "meaning": "主动买入穿透卖盘的静态成本，含半边价差。",
+      "core": "LH27",
+      "extra": "LH28 LH29"
+    },
+    {
+      "key": "hf_mid_velocity",
+      "mode": "hf",
+      "group": "因果差分",
+      "meaning": "中价对数收益的每秒变化率。",
+      "core": "LH31",
+      "extra": "LH05"
+    },
+    {
+      "key": "hf_mid_accel",
+      "mode": "hf",
+      "group": "因果差分",
+      "meaning": "相邻两个区间平均速度之差除以区间中点时间差，正值也可能只是跌速放缓。",
+      "core": "",
+      "extra": "LH05 LH07 LH31 LH33"
+    },
+    {
+      "key": "hf_mid_speed_8",
+      "mode": "hf",
+      "group": "因果差分",
+      "meaning": "过去八个间隔的时间加权方向速度。",
+      "core": "",
+      "extra": "LH02 LH32 LH34"
+    },
+    {
+      "key": "hf_spread_speed",
+      "mode": "hf",
+      "group": "因果差分",
+      "meaning": "每秒价差扩张量。",
+      "core": "",
+      "extra": "LH08 LH10"
+    },
+    {
+      "key": "hf_imbalance_speed",
+      "mode": "hf",
+      "group": "因果差分",
+      "meaning": "五档相对买压的每秒净变化。",
+      "core": "",
+      "extra": "LH03 LH25 LH31"
+    },
+    {
+      "key": "hf_bid_depth_speed",
+      "mode": "hf",
+      "group": "因果差分",
+      "meaning": "可见买方五档总挂量的增减速度。",
+      "core": "",
+      "extra": "LH08 LH10 LH24"
+    },
+    {
+      "key": "hf_ask_depth_speed",
+      "mode": "hf",
+      "group": "因果差分",
+      "meaning": "可见卖方五档总挂量的增减速度。",
+      "core": "",
+      "extra": "LH08 LH10 LH24"
+    },
+    {
+      "key": "hf_bid_queue_speed",
+      "mode": "hf",
+      "group": "因果差分",
+      "meaning": "最优买价不变时该档挂量的净变化速度。",
+      "core": "",
+      "extra": "LH03 LH21 LH23 LH25 LH26"
+    },
+    {
+      "key": "hf_ask_queue_speed",
+      "mode": "hf",
+      "group": "因果差分",
+      "meaning": "最优卖价不变时该档挂量的净变化速度。",
+      "core": "",
+      "extra": "LH03 LH21 LH23 LH25 LH26"
+    },
+    {
+      "key": "hf_mid_ret_1",
+      "mode": "hf",
+      "group": "价格路径",
+      "meaning": "中价最近 1 个间隔的累计对数收益。",
+      "core": "",
+      "extra": "LH01"
+    },
+    {
+      "key": "hf_mid_ret_8",
+      "mode": "hf",
+      "group": "价格路径",
+      "meaning": "中价最近 8 个间隔的累计对数收益。",
+      "core": "",
+      "extra": "LH02 LH06"
+    },
+    {
+      "key": "hf_mid_ret_32",
+      "mode": "hf",
+      "group": "价格路径",
+      "meaning": "中价最近 32 个间隔的累计对数收益。",
+      "core": "",
+      "extra": "LH05 LH06"
+    },
+    {
+      "key": "hf_realized_vol_8",
+      "mode": "hf",
+      "group": "价格路径",
+      "meaning": "最近 8 个间隔累积的波动幅度，未年化。",
+      "core": "LH05 LH06 LH07 LH25 LH33 LH34",
+      "extra": "LH04"
+    },
+    {
+      "key": "hf_realized_vol_32",
+      "mode": "hf",
+      "group": "价格路径",
+      "meaning": "最近 32 个间隔累积的波动幅度，未年化。",
+      "core": "LH06 LH28",
+      "extra": "LH07"
+    },
+    {
+      "key": "hf_downside_share",
+      "mode": "hf",
+      "group": "价格路径",
+      "meaning": "下跌贡献的波动比例。",
+      "core": "",
+      "extra": "LH05 LH06 LH33"
+    },
+    {
+      "key": "hf_path_efficiency",
+      "mode": "hf",
+      "group": "价格路径",
+      "meaning": "方向效率，接近正负一表示相应方向的单边路径。",
+      "core": "",
+      "extra": "LH05 LH33"
+    },
+    {
+      "key": "hf_mid_change_share",
+      "mode": "hf",
+      "group": "价格路径",
+      "meaning": "中价在多少比例的快照间发生变化。",
+      "core": "LH04 LH07",
+      "extra": "LH03 LH06 LH33"
+    },
+    {
+      "key": "hf_return_acf",
+      "mode": "hf",
+      "group": "价格路径",
+      "meaning": "过去的相邻中价收益是否同向，负值表示短期反转倾向。",
+      "core": "",
+      "extra": "LH06"
+    },
+    {
+      "key": "hf_ofi_l1",
+      "mode": "hf",
+      "group": "多档订单流",
+      "meaning": "第 1 档的单次净流量代理，买侧增强或卖侧削弱取正。",
+      "core": "",
+      "extra": "LH02"
+    },
+    {
+      "key": "hf_ofi_l2",
+      "mode": "hf",
+      "group": "多档订单流",
+      "meaning": "第 2 档的单次净流量代理，买侧增强或卖侧削弱取正。",
+      "core": "",
+      "extra": "LH02"
+    },
+    {
+      "key": "hf_ofi_l3",
+      "mode": "hf",
+      "group": "多档订单流",
+      "meaning": "第 3 档的单次净流量代理，买侧增强或卖侧削弱取正。",
+      "core": "",
+      "extra": "LH02"
+    },
+    {
+      "key": "hf_ofi_l4",
+      "mode": "hf",
+      "group": "多档订单流",
+      "meaning": "第 4 档的单次净流量代理，买侧增强或卖侧削弱取正。",
+      "core": "",
+      "extra": "LH02"
+    },
+    {
+      "key": "hf_ofi_l5",
+      "mode": "hf",
+      "group": "多档订单流",
+      "meaning": "第 5 档的单次净流量代理，买侧增强或卖侧削弱取正。",
+      "core": "",
+      "extra": "LH02"
+    },
+    {
+      "key": "hf_ofi_l1_norm",
+      "mode": "hf",
+      "group": "多档订单流",
+      "meaning": "用两帧平均顶档量归一的净流量。",
+      "core": "LH01 LH02 LH21 LH25 LH30 LH32",
+      "extra": ""
+    },
+    {
+      "key": "hf_ofi_l5_norm",
+      "mode": "hf",
+      "group": "多档订单流",
+      "meaning": "全部五档净流量代理相对于平均挂量的大小。",
+      "core": "LH02 LH05 LH11 LH31 LH33",
+      "extra": "LH01"
+    },
+    {
+      "key": "hf_ofi_l1_sum_8",
+      "mode": "hf",
+      "group": "多档订单流",
+      "meaning": "八次观测的顶档累计净流量。",
+      "core": "",
+      "extra": "LH01"
+    },
+    {
+      "key": "hf_ofi_l5_sum_8",
+      "mode": "hf",
+      "group": "多档订单流",
+      "meaning": "八次观测的五档累计净流量。",
+      "core": "",
+      "extra": "LH02 LH22 LH34"
+    },
+    {
+      "key": "hf_ofi_persistence",
+      "mode": "hf",
+      "group": "多档订单流",
+      "meaning": "净流方向持续性，接近零表示双向抵消。",
+      "core": "",
+      "extra": "LH02 LH24 LH31"
+    },
+    {
+      "key": "hf_ofi_near_far",
+      "mode": "hf",
+      "group": "多档订单流",
+      "meaning": "顶档净变化与外四档平均净变化的同步程度。",
+      "core": "",
+      "extra": "LH10"
+    },
+    {
+      "key": "hf_flow_pca_share",
+      "mode": "hf",
+      "group": "多维协方差",
+      "meaning": "五档归一化流量变化有多少可由单一主轴描述，不表达涨跌符号。",
+      "core": "",
+      "extra": "LH06"
+    },
+    {
+      "key": "hf_flow_effective_dim",
+      "mode": "hf",
+      "group": "多维协方差",
+      "meaning": "参与率维数，越接近五，变化越分散于多个正交方向。",
+      "core": "",
+      "extra": "LH06"
+    },
+    {
+      "key": "hf_trade_net",
+      "mode": "hf",
+      "group": "主动成交",
+      "meaning": "主动买入与主动卖出的数量差。",
+      "core": "",
+      "extra": "LH11"
+    },
+    {
+      "key": "hf_trade_imb",
+      "mode": "hf",
+      "group": "主动成交",
+      "meaning": "本区间主动交易方向偏好。",
+      "core": "LH11",
+      "extra": "LH24 LH26"
+    },
+    {
+      "key": "hf_trade_imb_8",
+      "mode": "hf",
+      "group": "主动成交",
+      "meaning": "按成交量加权的近期方向偏好。",
+      "core": "LH11 LH23 LH30 LH31 LH34",
+      "extra": "LH21 LH32"
+    },
+    {
+      "key": "hf_trade_speed",
+      "mode": "hf",
+      "group": "主动成交",
+      "meaning": "总成交量的每秒强度。",
+      "core": "LH11 LH22 LH24 LH26 LH28",
+      "extra": "LH04 LH10 LH21 LH23"
+    },
+    {
+      "key": "hf_trade_net_speed",
+      "mode": "hf",
+      "group": "主动成交",
+      "meaning": "主动买卖净量的每秒强度。",
+      "core": "",
+      "extra": "LH11 LH23 LH25 LH33"
+    },
+    {
+      "key": "hf_trade_net_accel",
+      "mode": "hf",
+      "group": "主动成交",
+      "meaning": "主动净买入速度在两个区间中点之间的变化率。",
+      "core": "",
+      "extra": "LH07 LH11 LH26"
+    },
+    {
+      "key": "hf_trade_buy_load",
+      "mode": "hf",
+      "group": "主动成交",
+      "meaning": "主动买量相对前一帧卖一可见量的压力。",
+      "core": "",
+      "extra": "LH11 LH22 LH27 LH31"
+    },
+    {
+      "key": "hf_trade_sell_load",
+      "mode": "hf",
+      "group": "主动成交",
+      "meaning": "主动卖量相对前一帧买一可见量的压力。",
+      "core": "",
+      "extra": "LH11 LH22 LH27 LH31"
+    },
+    {
+      "key": "hf_trade_coverage",
+      "mode": "hf",
+      "group": "主动成交",
+      "meaning": "过去区间内有主动成交记录的比例。",
+      "core": "",
+      "extra": "LH11 LH22 LH23 LH28 LH34"
+    },
+    {
+      "key": "hf_ofi_return_corr",
+      "mode": "hf",
+      "group": "价量耦合",
+      "meaning": "净流与同期中价变化的联动程度。",
+      "core": "",
+      "extra": "LH25 LH30 LH32"
+    },
+    {
+      "key": "hf_lag_ofi_return_corr",
+      "mode": "hf",
+      "group": "价量耦合",
+      "meaning": "历史上净流领先一帧时与后续价格变化的相关性。",
+      "core": "",
+      "extra": "LH02 LH30"
+    },
+    {
+      "key": "hf_trade_return_corr",
+      "mode": "hf",
+      "group": "价量耦合",
+      "meaning": "主动净成交与同期中价变化的一致程度。",
+      "core": "",
+      "extra": "LH30 LH32"
+    },
+    {
+      "key": "hf_trade_ofi_corr",
+      "mode": "hf",
+      "group": "价量耦合",
+      "meaning": "主动净成交与盘口净变化的一致程度。",
+      "core": "",
+      "extra": "LH11 LH30"
+    },
+    {
+      "key": "hf_pressure_agreement",
+      "mode": "hf",
+      "group": "价量耦合",
+      "meaning": "正值为可见压力与主动成交同向，负值为背离。",
+      "core": "",
+      "extra": "LH05 LH11 LH30 LH31 LH34"
+    },
+    {
+      "key": "mf_return_1",
+      "mode": "mf",
+      "group": "价格运动",
+      "meaning": "最近一期对数价格速度，正值仅说明已上涨",
+      "core": "",
+      "extra": "LM10"
+    },
+    {
+      "key": "mf_return_5",
+      "mode": "mf",
+      "group": "价格运动",
+      "meaning": "短窗口累计方向，反映延续或反转的待验信号",
+      "core": "LM02",
+      "extra": ""
+    },
+    {
+      "key": "mf_mom_20",
+      "mode": "mf",
+      "group": "价格运动",
+      "meaning": "中窗口累计动量，用于与短期方向对照",
+      "core": "LM02",
+      "extra": ""
+    },
+    {
+      "key": "mf_acceleration",
+      "mode": "mf",
+      "group": "价格运动",
+      "meaning": "本期涨速相对上期的变化，负值也可能仍在上涨",
+      "core": "LM10",
+      "extra": ""
+    },
+    {
+      "key": "mf_jerk",
+      "mode": "mf",
+      "group": "价格运动",
+      "meaning": "加速度改变的快慢，描述局部拐点",
+      "core": "",
+      "extra": "LM10"
+    },
+    {
+      "key": "mf_fit_speed_7",
+      "mode": "mf",
+      "group": "价格运动",
+      "meaning": "尾端平滑速度，比单期差分更重视连续走势",
+      "core": "LM10 LM11",
+      "extra": ""
+    },
+    {
+      "key": "mf_fit_accel_7",
+      "mode": "mf",
+      "group": "价格运动",
+      "meaning": "尾端平滑加速度，观察涨跌是否在加速",
+      "core": "LM10",
+      "extra": ""
+    },
+    {
+      "key": "mf_trend_20",
+      "mode": "mf",
+      "group": "价格运动",
+      "meaning": "中期线性趋势的方向及斜率",
+      "core": "LM09",
+      "extra": "LM22"
+    },
+    {
+      "key": "mf_trend_r2_20",
+      "mode": "mf",
+      "group": "价格运动",
+      "meaning": "价格路径接近直线的程度，不区分涨跌",
+      "core": "LM09",
+      "extra": "LM15"
+    },
+    {
+      "key": "mf_efficiency_10",
+      "mode": "mf",
+      "group": "价格运动",
+      "meaning": "净位移相对总路程，越低说明往返越多",
+      "core": "LM09",
+      "extra": "LM23"
+    },
+    {
+      "key": "mf_ema_spread",
+      "mode": "mf",
+      "group": "价格运动",
+      "meaning": "快慢均线的相对分离程度",
+      "core": "",
+      "extra": "LM09"
+    },
+    {
+      "key": "mf_deviation_20",
+      "mode": "mf",
+      "group": "价格运动",
+      "meaning": "当前价格偏离前窗口中心的幅度",
+      "core": "LM10 LM22",
+      "extra": ""
+    },
+    {
+      "key": "mf_gain_share_14",
+      "mode": "mf",
+      "group": "价格运动",
+      "meaning": "正向位移占全部涨跌路程的比例",
+      "core": "LM09 LM11 LM23",
+      "extra": "LM15"
+    },
+    {
+      "key": "mf_drawdown_20",
+      "mode": "mf",
+      "group": "价格运动",
+      "meaning": "从近期最高收盘回落的幅度",
+      "core": "LM12 LM13 LM15",
+      "extra": ""
+    },
+    {
+      "key": "mf_peak_age_20",
+      "mode": "mf",
+      "group": "价格运动",
+      "meaning": "距离上次收盘高点已有多久",
+      "core": "LM13 LM15",
+      "extra": ""
+    },
+    {
+      "key": "mf_gap",
+      "mode": "mf",
+      "group": "区间与形态",
+      "meaning": "开盘或相邻两根间的跳空",
+      "core": "LM02",
+      "extra": ""
+    },
+    {
+      "key": "mf_body",
+      "mode": "mf",
+      "group": "区间与形态",
+      "meaning": "本期内的净变动方向",
+      "core": "",
+      "extra": "LM02"
+    },
+    {
+      "key": "mf_range",
+      "mode": "mf",
+      "group": "区间与形态",
+      "meaning": "期内最高与最低价的相对跨度",
+      "core": "",
+      "extra": "LM12 LM13"
+    },
+    {
+      "key": "mf_close_location",
+      "mode": "mf",
+      "group": "区间与形态",
+      "meaning": "收盘靠近高端为正、低端为负",
+      "core": "LM11",
+      "extra": "LM14"
+    },
+    {
+      "key": "mf_wick_imbalance",
+      "mode": "mf",
+      "group": "区间与形态",
+      "meaning": "上下影线相对长度之差，正值上影更长",
+      "core": "",
+      "extra": "LM10"
+    },
+    {
+      "key": "mf_channel_position",
+      "mode": "mf",
+      "group": "区间与形态",
+      "meaning": "对前通道位置，大于 1 为上破，小于 0 为下破",
+      "core": "LM10",
+      "extra": "LM14 LM15"
+    },
+    {
+      "key": "mf_true_range_14",
+      "mode": "mf",
+      "group": "区间与形态",
+      "meaning": "含跳空的平均真实波幅相对当前价",
+      "core": "LM12 LM13 LM14",
+      "extra": ""
+    },
+    {
+      "key": "mf_range_z",
+      "mode": "mf",
+      "group": "区间与形态",
+      "meaning": "本期振幅相对过去是否异常扩大",
+      "core": "",
+      "extra": "LM12 LM18"
+    },
+    {
+      "key": "mf_vol_20",
+      "mode": "mf",
+      "group": "波动与尾部",
+      "meaning": "剔除均值后的每期历史波动",
+      "core": "LM01 LM02 LM07 LM14 LM19",
+      "extra": "LM22"
+    },
+    {
+      "key": "mf_rv_20",
+      "mode": "mf",
+      "group": "波动与尾部",
+      "meaning": "历史累计平方变动，包含趋势及跳跃",
+      "core": "LM16 LM17 LM18",
+      "extra": ""
+    },
+    {
+      "key": "mf_vol_ratio",
+      "mode": "mf",
+      "group": "波动与尾部",
+      "meaning": "近期波动相对较长窗口的扩张倍数",
+      "core": "LM08 LM13 LM14 LM16 LM38",
+      "extra": "LM03 LM17 LM19"
+    },
+    {
+      "key": "mf_down_share",
+      "mode": "mf",
+      "group": "波动与尾部",
+      "meaning": "向下变动对总平方变动的贡献",
+      "core": "LM12 LM15 LM17 LM20",
+      "extra": ""
+    },
+    {
+      "key": "mf_largest_move_share",
+      "mode": "mf",
+      "group": "波动与尾部",
+      "meaning": "单次最大冲击占平方变动的比重",
+      "core": "LM18",
+      "extra": "LM13 LM20"
+    },
+    {
+      "key": "mf_bv_20",
+      "mode": "mf",
+      "group": "波动与尾部",
+      "meaning": "相邻绝对收益乘积估计的连续波动分量",
+      "core": "LM18",
+      "extra": "LM16"
+    },
+    {
+      "key": "mf_parkinson_20",
+      "mode": "mf",
+      "group": "波动与尾部",
+      "meaning": "由高低极差提取的每期波动",
+      "core": "",
+      "extra": "LM16"
+    },
+    {
+      "key": "mf_rogers_satchell_20",
+      "mode": "mf",
+      "group": "波动与尾部",
+      "meaning": "兼顾漂移的期内高低开收波动估计",
+      "core": "",
+      "extra": "LM16"
+    },
+    {
+      "key": "mf_left_tail_20",
+      "mode": "mf",
+      "group": "波动与尾部",
+      "meaning": "样本内最差一成收益的平均值",
+      "core": "LM12 LM17 LM19 LM20",
+      "extra": ""
+    },
+    {
+      "key": "mf_skew_20",
+      "mode": "mf",
+      "group": "波动与尾部",
+      "meaning": "收益分布左右尾不对称程度",
+      "core": "LM17",
+      "extra": "LM13 LM19 LM20"
+    },
+    {
+      "key": "mf_shock_z",
+      "mode": "mf",
+      "group": "波动与尾部",
+      "meaning": "本期相对前期波动尺度的收益冲击",
+      "core": "LM18",
+      "extra": "LM14 LM20"
+    },
+    {
+      "key": "mf_volume_speed",
+      "mode": "mf",
+      "group": "成交量与流动性",
+      "meaning": "每期成交量的对数变化速度",
+      "core": "",
+      "extra": "LM11 LM24"
+    },
+    {
+      "key": "mf_volume_accel",
+      "mode": "mf",
+      "group": "成交量与流动性",
+      "meaning": "量能增长是否加速",
+      "core": "",
+      "extra": "LM10 LM24"
+    },
+    {
+      "key": "mf_volume_z",
+      "mode": "mf",
+      "group": "成交量与流动性",
+      "meaning": "本期量能相对前窗口的异常程度",
+      "core": "LM01 LM24",
+      "extra": "LM38"
+    },
+    {
+      "key": "mf_relative_volume",
+      "mode": "mf",
+      "group": "成交量与流动性",
+      "meaning": "本期成交量相对前期均量的倍数",
+      "core": "LM11 LM24",
+      "extra": "LM03"
+    },
+    {
+      "key": "mf_volume_hhi",
+      "mode": "mf",
+      "group": "成交量与流动性",
+      "meaning": "成交量在时间上的集中程度",
+      "core": "",
+      "extra": "LM18 LM24"
+    },
+    {
+      "key": "mf_volume_cv",
+      "mode": "mf",
+      "group": "成交量与流动性",
+      "meaning": "短期成交量的相对不稳定程度",
+      "core": "LM24",
+      "extra": ""
+    },
+    {
+      "key": "mf_value_log",
+      "mode": "mf",
+      "group": "成交量与流动性",
+      "meaning": "成交金额规模，衡量潜在容量",
+      "core": "LM03 LM24",
+      "extra": ""
+    },
+    {
+      "key": "mf_vwap_gap",
+      "mode": "mf",
+      "group": "成交量与流动性",
+      "meaning": "收盘相对本期成交量加权均价的偏离",
+      "core": "",
+      "extra": "LM02 LM24"
+    },
+    {
+      "key": "mf_vwap_gap_20",
+      "mode": "mf",
+      "group": "成交量与流动性",
+      "meaning": "收盘相对过去二十期成交重心的距离",
+      "core": "",
+      "extra": "LM22"
+    },
+    {
+      "key": "mf_illiquidity_20",
+      "mode": "mf",
+      "group": "成交量与流动性",
+      "meaning": "每单位成交额对应的绝对价格变化",
+      "core": "LM03 LM20",
+      "extra": "LM01 LM07 LM13 LM19 LM24"
+    },
+    {
+      "key": "mf_signed_share_20",
+      "mode": "mf",
+      "group": "成交量与流动性",
+      "meaning": "上涨期量减下跌期量占比",
+      "core": "",
+      "extra": "LM23"
+    },
+    {
+      "key": "mf_return_volume_corr",
+      "mode": "mf",
+      "group": "成交量与流动性",
+      "meaning": "收益与量变的线性同步程度",
+      "core": "",
+      "extra": "LM02"
+    },
+    {
+      "key": "mf_risk_volume_corr",
+      "mode": "mf",
+      "group": "成交量与流动性",
+      "meaning": "大幅价格变动与放量的共现程度",
+      "core": "",
+      "extra": "LM16 LM17 LM24"
+    },
+    {
+      "key": "mf_buy_speed",
+      "mode": "mf",
+      "group": "主动成交与价量耦合",
+      "meaning": "主动买量的变化速度",
+      "core": "",
+      "extra": "LM11"
+    },
+    {
+      "key": "mf_buy_accel",
+      "mode": "mf",
+      "group": "主动成交与价量耦合",
+      "meaning": "主动买量变化是否在加速",
+      "core": "",
+      "extra": "LM11"
+    },
+    {
+      "key": "mf_sell_speed",
+      "mode": "mf",
+      "group": "主动成交与价量耦合",
+      "meaning": "主动卖量的变化速度",
+      "core": "",
+      "extra": "LM12 LM17"
+    },
+    {
+      "key": "mf_sell_accel",
+      "mode": "mf",
+      "group": "主动成交与价量耦合",
+      "meaning": "主动卖量变化是否在加速",
+      "core": "",
+      "extra": "LM12"
+    },
+    {
+      "key": "mf_flow_imbalance",
+      "mode": "mf",
+      "group": "主动成交与价量耦合",
+      "meaning": "主动买卖成交量不平衡，正值为主买占优",
+      "core": "",
+      "extra": "LM01"
+    },
+    {
+      "key": "mf_flow_change",
+      "mode": "mf",
+      "group": "主动成交与价量耦合",
+      "meaning": "主动方向相对上一期的增减",
+      "core": "",
+      "extra": "LM10"
+    },
+    {
+      "key": "mf_flow_5",
+      "mode": "mf",
+      "group": "主动成交与价量耦合",
+      "meaning": "按成交量聚合的主动方向",
+      "core": "LM14",
+      "extra": "LM11"
+    },
+    {
+      "key": "mf_flow_z",
+      "mode": "mf",
+      "group": "主动成交与价量耦合",
+      "meaning": "主买减主卖的净流量冲击",
+      "core": "",
+      "extra": "LM14 LM17"
+    },
+    {
+      "key": "mf_flow_return_corr",
+      "mode": "mf",
+      "group": "主动成交与价量耦合",
+      "meaning": "成交方向与价格方向同步程度",
+      "core": "",
+      "extra": "LM01 LM23"
+    },
+    {
+      "key": "mf_flow_lead_corr",
+      "mode": "mf",
+      "group": "主动成交与价量耦合",
+      "meaning": "前期买卖压力与随后一期收益的历史关系",
+      "core": "",
+      "extra": "LM12"
+    },
+    {
+      "key": "mf_flow_impact",
+      "mode": "mf",
+      "group": "主动成交与价量耦合",
+      "meaning": "净主动量每增加一单位对应的同期收益回归斜率",
+      "core": "",
+      "extra": "LM03"
+    },
+    {
+      "key": "mf_flow_alignment",
+      "mode": "mf",
+      "group": "主动成交与价量耦合",
+      "meaning": "价涨与净买、价跌与净卖同向时为正",
+      "core": "",
+      "extra": "LM11 LM14"
+    },
+    {
+      "key": "mf_rotation",
+      "mode": "mf",
+      "group": "多维结构与时间依赖",
+      "meaning": "收益与量变二维向量的有向面积，正值为逆时针",
+      "core": "",
+      "extra": "LM10"
+    },
+    {
+      "key": "mf_pc1_share",
+      "mode": "mf",
+      "group": "多维结构与时间依赖",
+      "meaning": "收益、量变、主动方向共同第一主轴的方差占比",
+      "core": "",
+      "extra": "LM18"
+    },
+    {
+      "key": "mf_effective_dim",
+      "mode": "mf",
+      "group": "多维结构与时间依赖",
+      "meaning": "三维相关矩阵的参与率，接近 1 时共线更强",
+      "core": "",
+      "extra": "LM16 LM18"
+    },
+    {
+      "key": "mf_joint_shock",
+      "mode": "mf",
+      "group": "多维结构与时间依赖",
+      "meaning": "当前三维价量与主买状态相对过去协方差的异常距离",
+      "core": "",
+      "extra": "LM10 LM18"
+    },
+    {
+      "key": "mf_return_ac1",
+      "mode": "mf",
+      "group": "多维结构与时间依赖",
+      "meaning": "收益延续或交替的历史线性相关",
+      "core": "",
+      "extra": "LM08 LM09 LM21 LM23"
+    },
+    {
+      "key": "mf_risk_ac1",
+      "mode": "mf",
+      "group": "多维结构与时间依赖",
+      "meaning": "大幅波动是否倾向聚集",
+      "core": "LM15 LM16",
+      "extra": "LM17"
+    },
+    {
+      "key": "mf_vr_5",
+      "mode": "mf",
+      "group": "多维结构与时间依赖",
+      "meaning": "跨尺度方差相对单期缩放，描述延续或反转结构",
+      "core": "",
+      "extra": "LM09 LM15"
+    },
+    {
+      "key": "mf_sign_entropy",
+      "mode": "mf",
+      "group": "多维结构与时间依赖",
+      "meaning": "涨跌平三类出现频率的均匀程度",
+      "core": "",
+      "extra": "LM09 LM15 LM23"
+    },
+    {
+      "key": "mf_low_freq_share",
+      "mode": "mf",
+      "group": "多维结构与时间依赖",
+      "meaning": "收益中 10 与 20 期慢变成分的相对能量",
+      "core": "",
+      "extra": "LM09"
+    },
+    {
+      "key": "mf_relative_5",
+      "mode": "mf",
+      "group": "市场相对强弱",
+      "meaning": "本股五期相对市场强弱",
+      "core": "LM01 LM03 LM08 LM19 LM23 LM38",
+      "extra": "LM21 LM39"
+    },
+    {
+      "key": "mf_relative_20",
+      "mode": "mf",
+      "group": "市场相对强弱",
+      "meaning": "本股二十期相对市场强弱",
+      "core": "LM01 LM04 LM07 LM08 LM23 LM44",
+      "extra": "LM38"
+    },
+    {
+      "key": "mf_market_corr",
+      "mode": "mf",
+      "group": "市场相对强弱",
+      "meaning": "个股与市场同期涨跌的同步程度",
+      "core": "LM21",
+      "extra": "LM02 LM22"
+    },
+    {
+      "key": "mf_beta_20",
+      "mode": "mf",
+      "group": "市场相对强弱",
+      "meaning": "近期个股对基准收益的回归敏感度",
+      "core": "LM01 LM04 LM21 LM22 LM44",
+      "extra": "LM39"
+    },
+    {
+      "key": "mf_tracking_error",
+      "mode": "mf",
+      "group": "市场相对强弱",
+      "meaning": "相对基准收益的分散程度",
+      "core": "LM03 LM08 LM19 LM20 LM22",
+      "extra": "LM21"
+    },
+    {
+      "key": "mf_info_ratio",
+      "mode": "mf",
+      "group": "市场相对强弱",
+      "meaning": "单位跟踪风险对应的历史平均相对收益",
+      "core": "LM23",
+      "extra": "LM08"
+    },
+    {
+      "key": "mf_residual",
+      "mode": "mf",
+      "group": "市场相对强弱",
+      "meaning": "按上期估计的市场回归，本期未解释的收益",
+      "core": "LM04 LM07 LM21 LM22 LM44",
+      "extra": "LM01 LM08 LM19 LM20 LM39"
+    },
+    {
+      "key": "mf_market_lead_corr",
+      "mode": "mf",
+      "group": "市场相对强弱",
+      "meaning": "个股对上一期市场收益的滞后共变",
+      "core": "LM21",
+      "extra": "LM02 LM08"
+    },
+    {
+      "key": "ctx_sales_yoy",
+      "mode": "mf",
+      "group": "基本面与财报",
+      "meaning": "同口径收入同比变化",
+      "core": "LM31 LM32 LM34 LM35 LM37 LM40 LM43",
+      "extra": "LM04 LM06 LM07 LM33 LM44"
+    },
+    {
+      "key": "ctx_gross_margin",
+      "mode": "mf",
+      "group": "基本面与财报",
+      "meaning": "每单位收入贡献的毛利",
+      "core": "LM31 LM32",
+      "extra": "LM04 LM34 LM35 LM37 LM40 LM43"
+    },
+    {
+      "key": "ctx_op_margin",
+      "mode": "mf",
+      "group": "基本面与财报",
+      "meaning": "营业利益相对收入的比例",
+      "core": "LM31 LM32 LM34 LM35 LM37",
+      "extra": "LM36"
+    },
+    {
+      "key": "ctx_net_margin",
+      "mode": "mf",
+      "group": "基本面与财报",
+      "meaning": "净利相对收入的比例",
+      "core": "LM33",
+      "extra": "LM34"
+    },
+    {
+      "key": "ctx_cash_margin",
+      "mode": "mf",
+      "group": "基本面与财报",
+      "meaning": "每单位收入对应的经营现金流",
+      "core": "LM33 LM34",
+      "extra": "LM32"
+    },
+    {
+      "key": "ctx_accrual_proxy",
+      "mode": "mf",
+      "group": "基本面与财报",
+      "meaning": "利润超过经营现金流的幅度，以资产规模调整",
+      "core": "LM33",
+      "extra": "LM34"
+    },
+    {
+      "key": "ctx_roa",
+      "mode": "mf",
+      "group": "基本面与财报",
+      "meaning": "同期资产产生净利的能力",
+      "core": "LM04 LM07 LM33 LM40",
+      "extra": "LM01 LM06 LM31 LM32 LM34 LM35 LM37"
+    },
+    {
+      "key": "ctx_debt_assets",
+      "mode": "mf",
+      "group": "基本面与财报",
+      "meaning": "有息债务相对资产规模的压力",
+      "core": "LM34",
+      "extra": "LM32 LM33"
+    },
+    {
+      "key": "ctx_fund_age",
+      "mode": "mf",
+      "group": "基本面与财报",
+      "meaning": "当前财务快照可用后经过的时间",
+      "core": "LM31 LM32 LM35 LM37",
+      "extra": "LM33 LM34 LM44"
+    },
+    {
+      "key": "ctx_trailing_yield",
+      "mode": "mf",
+      "group": "估值与预期差",
+      "meaning": "过去每股盈余相对股价的收益率",
+      "core": "",
+      "extra": "LM04 LM07 LM35 LM40"
+    },
+    {
+      "key": "ctx_trailing_pe",
+      "mode": "mf",
+      "group": "估值与预期差",
+      "meaning": "过去本益比，观察市场估值倍数",
+      "core": "",
+      "extra": "LM06"
+    },
+    {
+      "key": "ctx_forward_yield",
+      "mode": "mf",
+      "group": "估值与预期差",
+      "meaning": "预期每股盈余相对股价的收益率",
+      "core": "LM35",
+      "extra": "LM05 LM31 LM32 LM36 LM38"
+    },
+    {
+      "key": "ctx_forward_pe",
+      "mode": "mf",
+      "group": "估值与预期差",
+      "meaning": "预期本益比，观察市场估值倍数",
+      "core": "",
+      "extra": "LM06"
+    },
+    {
+      "key": "ctx_eps_surprise",
+      "mode": "mf",
+      "group": "估值与预期差",
+      "meaning": "实际每股盈余相对于事前共识的偏差",
+      "core": "LM36 LM39",
+      "extra": ""
+    },
+    {
+      "key": "ctx_attention",
+      "mode": "mf",
+      "group": "题材、关注与传播",
+      "meaning": "去重参与人数的对数规模",
+      "core": "LM38 LM40 LM41 LM42 LM43",
+      "extra": "LM31 LM35 LM44"
+    },
+    {
+      "key": "ctx_attention_change",
+      "mode": "mf",
+      "group": "题材、关注与传播",
+      "meaning": "相邻窗口参与人数的相对变化",
+      "core": "LM36 LM38 LM39 LM41",
+      "extra": "LM31 LM35 LM40 LM42"
+    },
+    {
+      "key": "ctx_diffusion",
+      "mode": "mf",
+      "group": "题材、关注与传播",
+      "meaning": "在可监测独立渠道中的传播广度",
+      "core": "LM42",
+      "extra": "LM36 LM38 LM39 LM41 LM43"
+    },
+    {
+      "key": "ctx_story_density",
+      "mode": "mf",
+      "group": "题材、关注与传播",
+      "meaning": "每名参与者对应的去重消息数量",
+      "core": "LM41 LM42",
+      "extra": "LM36"
+    },
+    {
+      "key": "ctx_sentiment",
+      "mode": "mf",
+      "group": "题材、关注与传播",
+      "meaning": "正负消息的数量差占已分类消息的份额",
+      "core": "LM36 LM37 LM39 LM43 LM44",
+      "extra": "LM41 LM42"
+    },
+    {
+      "key": "ctx_theme_breadth",
+      "mode": "mf",
+      "group": "题材、关注与传播",
+      "meaning": "题材中获独立业务证据的公司占比",
+      "core": "LM40 LM43",
+      "extra": "LM39 LM41"
+    },
+    {
+      "key": "ctx_event_age",
+      "mode": "mf",
+      "group": "题材、关注与传播",
+      "meaning": "自事件最早可核实曝光已经过的时间",
+      "core": "LM36 LM39 LM41 LM42",
+      "extra": "LM37 LM43 LM44"
+    },
+    {
+      "key": "ctx_theme_attention",
+      "mode": "mf",
+      "group": "题材、关注与传播",
+      "meaning": "题材获证程度高而参与较少的交互假设",
+      "core": "",
+      "extra": "LM40 LM41 LM42 LM43"
+    },
+    {
+      "key": "xs_return_1",
+      "mode": "mf",
+      "group": "同步截面",
+      "meaning": "单期涨跌在同期可见股票池中的位置，越大表示原值越高",
+      "core": "",
+      "extra": "LM05"
+    },
+    {
+      "key": "xs_relative_5",
+      "mode": "mf",
+      "group": "同步截面",
+      "meaning": "近期相对强弱在同期可见股票池中的位置，越大表示原值越高",
+      "core": "LM05 LM06",
+      "extra": "LM04"
+    },
+    {
+      "key": "xs_mom_20",
+      "mode": "mf",
+      "group": "同步截面",
+      "meaning": "中期动量在同期可见股票池中的位置，越大表示原值越高",
+      "core": "LM05 LM06",
+      "extra": "LM07"
+    },
+    {
+      "key": "xs_vol_20",
+      "mode": "mf",
+      "group": "同步截面",
+      "meaning": "波动在同期可见股票池中的位置，越大表示原值越高",
+      "core": "LM05",
+      "extra": "LM19 LM20"
+    },
+    {
+      "key": "xs_volume_z",
+      "mode": "mf",
+      "group": "同步截面",
+      "meaning": "异常放量在同期可见股票池中的位置，越大表示原值越高",
+      "core": "LM05",
+      "extra": "LM06"
+    },
+    {
+      "key": "xs_illiquidity_20",
+      "mode": "mf",
+      "group": "同步截面",
+      "meaning": "非流动性在同期可见股票池中的位置，越大表示原值越高",
+      "core": "LM06",
+      "extra": "LM03 LM40"
+    },
+    {
+      "key": "xs_residual",
+      "mode": "mf",
+      "group": "同步截面",
+      "meaning": "市场未解释的变动在同期可见股票池中的位置，越大表示原值越高",
+      "core": "",
+      "extra": "LM04 LM05 LM06 LM21 LM44"
+    },
+    {
+      "key": "xs_drawdown_20",
+      "mode": "mf",
+      "group": "同步截面",
+      "meaning": "高点回撤值在同期可见股票池中的位置，越大表示原值越高",
+      "core": "LM06",
+      "extra": "LM05 LM13"
+    }
+  ],
+  "by_model": [
+    {
+      "id": "B01",
+      "name": "训练期先验或均值",
+      "role": "朴素对照",
+      "first": "",
+      "challengers": "",
+      "aux": "LH01 LM01"
+    },
+    {
+      "id": "B02",
+      "name": "L2 多项逻辑回归",
+      "role": "直接预测",
+      "first": "LH01 LH03 LH07 LH08 LH12 LH24 LH26 LH33",
+      "challengers": "",
+      "aux": ""
+    },
+    {
+      "id": "B03",
+      "name": "Ridge 岭回归",
+      "role": "直接预测",
+      "first": "LM01 LM32 LM38 LM39 LM40 LM44",
+      "challengers": "",
+      "aux": ""
+    },
+    {
+      "id": "B04",
+      "name": "HistGradientBoosting",
+      "role": "直接预测",
+      "first": "LH06 LH13 LH14 LH23 LH27 LH29 LH34",
+      "challengers": "LH01 LH07 LH08 LH09 LH12 LH24 LH26 LH28 LH30 LH31 LH32 LH33 LM01 LM40",
+      "aux": ""
+    },
+    {
+      "id": "B05",
+      "name": "ExtraTrees 极端随机树",
+      "role": "直接预测",
+      "first": "LH09 LH11 LH28",
+      "challengers": "LH01 LH13 LH14 LH23 LH27 LH29 LH32 LH34 LM01",
+      "aux": ""
+    },
+    {
+      "id": "H01",
+      "name": "多档 OFI 正则回归",
+      "role": "直接预测",
+      "first": "LH02",
+      "challengers": "",
+      "aux": ""
+    },
+    {
+      "id": "H02",
+      "name": "订单流 MLP",
+      "role": "直接预测",
+      "first": "",
+      "challengers": "LH02 LH11",
+      "aux": ""
+    },
+    {
+      "id": "H03",
+      "name": "DeepLOB 式 CNN + LSTM",
+      "role": "直接预测",
+      "first": "",
+      "challengers": "LH01",
+      "aux": ""
+    },
+    {
+      "id": "H04",
+      "name": "因果 TCN",
+      "role": "直接预测",
+      "first": "",
+      "challengers": "LH01 LH02 LH05 LH06 LH07 LH08 LH09 LH11 LH13 LH14 LH30 LH31",
+      "aux": ""
+    },
+    {
+      "id": "H05",
+      "name": "GRU / LSTM",
+      "role": "直接预测",
+      "first": "",
+      "challengers": "LH03",
+      "aux": ""
+    },
+    {
+      "id": "H06",
+      "name": "多元 Hawkes 过程",
+      "role": "机制对照",
+      "first": "",
+      "challengers": "LH25",
+      "aux": ""
+    },
+    {
+      "id": "H07",
+      "name": "Queue-reactive 状态模型",
+      "role": "机制对照",
+      "first": "",
+      "challengers": "LH03 LH04 LH25",
+      "aux": ""
+    },
+    {
+      "id": "H08",
+      "name": "Kaplan–Meier / Cox / 离散风险率",
+      "role": "生存分析",
+      "first": "LH04 LH10",
+      "challengers": "LH21 LH22 LH33",
+      "aux": ""
+    },
+    {
+      "id": "H09",
+      "name": "竞争风险模型",
+      "role": "竞争风险",
+      "first": "LH05 LH21 LH22 LH25",
+      "challengers": "LH23 LH24 LH26 LH34",
+      "aux": ""
+    },
+    {
+      "id": "H10",
+      "name": "卷积注意力生存模型",
+      "role": "生存分析",
+      "first": "",
+      "challengers": "LH10 LH21 LH22",
+      "aux": ""
+    },
+    {
+      "id": "H11",
+      "name": "条件 Markout 回归",
+      "role": "直接预测",
+      "first": "LH30 LH31 LH32",
+      "challengers": "LH29 LH34",
+      "aux": ""
+    },
+    {
+      "id": "H12",
+      "name": "Avellaneda–Stoikov",
+      "role": "执行控制",
+      "first": "",
+      "challengers": "",
+      "aux": "LH21 LH22 LH30 LH31 LH34"
+    },
+    {
+      "id": "H13",
+      "name": "Almgren–Chriss",
+      "role": "执行控制",
+      "first": "",
+      "challengers": "",
+      "aux": "LH28"
+    },
+    {
+      "id": "H14",
+      "name": "约束强化学习",
+      "role": "执行控制",
+      "first": "",
+      "challengers": "",
+      "aux": "LH28 LH34"
+    },
+    {
+      "id": "M01",
+      "name": "Elastic Net",
+      "role": "直接预测",
+      "first": "LM02 LM04 LM21",
+      "challengers": "LM01",
+      "aux": ""
+    },
+    {
+      "id": "M02",
+      "name": "LightGBM / XGBoost / CatBoost",
+      "role": "直接预测",
+      "first": "LM03 LM05 LM08 LM09 LM10 LM11 LM13 LM14 LM15 LM17 LM18 LM23 LM24 LM31 LM33 LM34 LM35 LM36 LM37 LM41 LM42 LM43",
+      "challengers": "LM01 LM02 LM04 LM12 LM16 LM19 LM22 LM32 LM38 LM40",
+      "aux": ""
+    },
+    {
+      "id": "M03",
+      "name": "LambdaMART / LambdaRank",
+      "role": "排序学习",
+      "first": "LM06",
+      "challengers": "",
+      "aux": ""
+    },
+    {
+      "id": "M04",
+      "name": "RankNet / ListNet",
+      "role": "排序学习",
+      "first": "LM07",
+      "challengers": "LM05 LM06",
+      "aux": ""
+    },
+    {
+      "id": "M05",
+      "name": "分位数回归 / 分位提升树",
+      "role": "直接预测",
+      "first": "LM12 LM19 LM20",
+      "challengers": "LM02 LM11 LM13 LM24 LM32 LM33 LM35 LM38 LM39",
+      "aux": ""
+    },
+    {
+      "id": "M06",
+      "name": "多尺度动量与风险缩放",
+      "role": "机制对照",
+      "first": "",
+      "challengers": "",
+      "aux": "LM01 LM02 LM05 LM09"
+    },
+    {
+      "id": "M07",
+      "name": "滚动因子回归 + OU",
+      "role": "机制对照",
+      "first": "LM22",
+      "challengers": "LM21",
+      "aux": ""
+    },
+    {
+      "id": "M08",
+      "name": "PCA 残差 + 时序网络",
+      "role": "表征与预测",
+      "first": "",
+      "challengers": "LM21",
+      "aux": ""
+    },
+    {
+      "id": "M09",
+      "name": "预期差与事后漂移模型",
+      "role": "直接预测",
+      "first": "",
+      "challengers": "LM39",
+      "aux": ""
+    },
+    {
+      "id": "M10",
+      "name": "FinBERT 类编码器 + 表格模型",
+      "role": "表征与预测",
+      "first": "",
+      "challengers": "LM36 LM37 LM39 LM41 LM42 LM43 LM44",
+      "aux": ""
+    },
+    {
+      "id": "M11",
+      "name": "图神经网络 / 关系排序",
+      "role": "表征与预测",
+      "first": "",
+      "challengers": "LM04 LM05 LM43 LM44",
+      "aux": ""
+    },
+    {
+      "id": "M12",
+      "name": "Temporal Fusion Transformer",
+      "role": "直接预测",
+      "first": "",
+      "challengers": "LM11 LM12 LM16 LM19 LM24 LM31 LM41",
+      "aux": ""
+    },
+    {
+      "id": "M13",
+      "name": "HAR-RV / GARCH",
+      "role": "直接预测",
+      "first": "LM16",
+      "challengers": "LM17 LM18",
+      "aux": ""
+    },
+    {
+      "id": "M14",
+      "name": "隐马尔可夫模型 / 状态空间滤波",
+      "role": "状态估计",
+      "first": "",
+      "challengers": "",
+      "aux": "LM01 LM08 LM10 LM16"
+    },
+    {
+      "id": "M15",
+      "name": "浅层 MLP",
+      "role": "直接预测",
+      "first": "",
+      "challengers": "LM03 LM07 LM08 LM09 LM10 LM14 LM15 LM20 LM23 LM34 LM35",
+      "aux": ""
+    },
+    {
+      "id": "M16",
+      "name": "训练折 PCA / 自编码器",
+      "role": "表征",
+      "first": "",
+      "challengers": "",
+      "aux": "LM01 LM05 LM21 LM40"
+    },
+    {
+      "id": "M17",
+      "name": "时间折外 Stacking",
+      "role": "组合",
+      "first": "",
+      "challengers": "",
+      "aux": "LH01 LH11 LM01 LM39"
+    },
+    {
+      "id": "M18",
+      "name": "温度缩放 / 保序回归校准",
+      "role": "校准",
+      "first": "",
+      "challengers": "",
+      "aux": "LH01 LH03 LM03 LM08 LM10 LM34 LM37"
+    }
+  ],
+  "sources": [
+    {
+      "id": "TRCV",
+      "name": "Forecasting: Principles and Practice · Time series cross-validation",
+      "url": "https://otexts.com/fpptr/tscv.html",
+      "evidence": "只用过去预测下一段以及多步预测检验。十块和四折为本方案示例。",
+      "group": "训练与验证"
+    },
+    {
+      "id": "TIME",
+      "name": "scikit-learn · TimeSeriesSplit",
+      "url": "https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.TimeSeriesSplit.html",
+      "evidence": "扩展时间窗和间隔。这里以市场时间组和标签实际成熟时刻另行净化。",
+      "group": "训练与验证"
+    },
+    {
+      "id": "NEST",
+      "name": "scikit-learn · Nested versus non-nested cross-validation",
+      "url": "https://scikit-learn.org/stable/auto_examples/model_selection/plot_nested_cross_validation_iris.html",
+      "evidence": "内层选择、外层评价的分工。量化研究两层均按时间前推。",
+      "group": "训练与验证"
+    },
+    {
+      "id": "LEAK",
+      "name": "scikit-learn · Common pitfalls and recommended practices",
+      "url": "https://scikit-learn.org/stable/common_pitfalls.html",
+      "evidence": "先划分再拟合预处理与选择器。 验证外信息和训练内预处理的边界。",
+      "group": "训练与验证"
+    },
+    {
+      "id": "TRSEL",
+      "name": "Cawley 与 Talbot · On Over-fitting in Model Selection",
+      "url": "https://jmlr.org/papers/v11/cawley10a.html",
+      "evidence": "搜索本身会消耗验证集的独立性，应评价完整选择过程。",
+      "group": "训练与验证"
+    },
+    {
+      "id": "TRSEARCH",
+      "name": "Bergstra 与 Bengio · Random Search for Hyper-Parameter Optimization",
+      "url": "https://jmlr.org/papers/v13/bergstra12a.html",
+      "evidence": "有限预算内随机搜索的参考。24 套为本项目建议的起点。",
+      "group": "训练与验证"
+    },
+    {
+      "id": "CAL",
+      "name": "scikit-learn · Probability calibration",
+      "url": "https://scikit-learn.org/stable/modules/calibration.html",
+      "evidence": "校准器应使用基模型未拟合的样本。时间顺序约束由本设计另加。 LM03、LM08、LM34、LM37 的 M18 只接独立校准样本，已拟合基模型与校准样本分离。 概率校准、可靠性与独立校准数据。",
+      "group": "训练与验证"
+    },
+    {
+      "id": "LCOMP",
+      "name": "scikit-survival · Analysis of competing risks",
+      "url": "https://scikit-survival.readthedocs.io/en/stable/user_guide/competing-risks.html",
+      "evidence": "竞争事件会阻止目标发生，需与失访区分。 竞争事件需分别计算累计发生率，不能等同独立失访。 原因别累计发生率与竞争事件处理。",
+      "group": "训练与验证"
+    },
+    {
+      "id": "MULTI",
+      "name": "Harvey、Liu、Zhu · … and the Cross-Section of Expected Returns",
+      "url": "https://www.nber.org/papers/w20592",
+      "evidence": "多重尝试的选择偏差及研究台账。",
+      "group": "训练与验证"
+    },
+    {
+      "id": "BY",
+      "name": "SciPy · False discovery control",
+      "url": "https://docs.scipy.org/doc/scipy/reference/generated/scipy.stats.false_discovery_control.html",
+      "evidence": "针对预登记假设族的校正，前提是单次检验有效。",
+      "group": "训练与验证"
+    },
+    {
+      "id": "BLOCK",
+      "name": "Politis · The Impact of Bootstrap Methods on Time Series Analysis",
+      "url": "https://mathweb.ucsd.edu/~politis/StatSci03.pdf",
+      "evidence": "保留时间依赖的分块重采样方法依据。",
+      "group": "训练与验证"
+    },
+    {
+      "id": "THR1",
+      "name": "scikit-survival · Brier score for right-censored data",
+      "url": "https://scikit-survival.readthedocs.io/en/stable/api/generated/sksurv.metrics.brier_score.html",
+      "evidence": "右删失 Brier 需估计删失分布并限制可估随访区间。单一事件的计算接口不能直接用于多个竞争终点。",
+      "group": "训练与验证"
+    },
+    {
+      "id": "FIL",
+      "name": "Deep Attentive Survival Analysis in Limit Order Books: Estimating Fill Probabilities with Convolutional-Transformers",
+      "url": "https://arxiv.org/abs/2306.05479",
+      "evidence": "委托成交概率可独立建模。这里另行区分首成、全成、撤余与观察中断。 盘口卷积及注意力生存模型与成交概率。",
+      "group": "训练与验证"
+    },
+    {
+      "id": "LGAIN",
+      "name": "LightGBM · 排序目标与 label_gain",
+      "url": "https://lightgbm.readthedocs.io/en/stable/Parameters.html",
+      "evidence": "LM06 需非负整数等级及对应的增益映射，分组须与同步截面一致。 排序等级、树规模与提升参数。",
+      "group": "训练与验证"
+    },
+    {
+      "id": "LQ",
+      "name": "scikit-learn · 分位数损失",
+      "url": "https://scikit-learn.org/stable/modules/generated/sklearn.metrics.mean_pinball_loss.html",
+      "evidence": "LM12、LM19 在同一预设分位水平下比较 pinball 损失。",
+      "group": "训练与验证"
+    },
+    {
+      "id": "LES",
+      "name": "Fissler 与 Ziegel · Higher order elicitability and Osband’s principle",
+      "url": "https://arxiv.org/abs/1503.08123",
+      "evidence": "LM20 在满足相应条件时可对分位数与尾部均值联合评分。 条件分位与期望短缺的联合评价。",
+      "group": "训练与验证"
+    },
+    {
+      "id": "LIN",
+      "name": "scikit-learn · Linear models",
+      "url": "https://scikit-learn.org/stable/modules/linear_model.html",
+      "evidence": "回归与分类的收缩、损失及分位估计。",
+      "group": "训练与验证"
+    },
+    {
+      "id": "ENS",
+      "name": "scikit-learn · Ensembles",
+      "url": "https://scikit-learn.org/stable/modules/ensemble.html",
+      "evidence": "随机树、直方图提升和集成估计。",
+      "group": "训练与验证"
+    },
+    {
+      "id": "TPR3",
+      "name": "scikit-learn · StackingClassifier",
+      "url": "https://scikit-learn.org/stable/modules/generated/sklearn.ensemble.StackingClassifier.html",
+      "evidence": "折外元学习原理。按时间逐段产出预测需独立实现。",
+      "group": "训练与验证"
+    },
+    {
+      "id": "MLO",
+      "name": "Xu、Gould、Howison · Multi-Level Order-Flow Imbalance",
+      "url": "https://arxiv.org/abs/1907.06230",
+      "evidence": "多档净流与价格变化。此处采用未来标签另行验证。",
+      "group": "训练与验证"
+    },
+    {
+      "id": "DL",
+      "name": "Zhang、Zohren、Roberts · DeepLOB",
+      "url": "https://arxiv.org/abs/1808.03668",
+      "evidence": "盘口空间和时间结构。五档适配需重新设计。",
+      "group": "训练与验证"
+    },
+    {
+      "id": "TCN",
+      "name": "Bai 等 · An Empirical Evaluation of Generic Convolutional and Recurrent Networks",
+      "url": "https://arxiv.org/abs/1803.01271",
+      "evidence": "因果时序卷积与循环网络比较。",
+      "group": "训练与验证"
+    },
+    {
+      "id": "HAW",
+      "name": "Bacry 等 · Hawkes processes in finance",
+      "url": "https://arxiv.org/abs/1502.04592",
+      "evidence": "金融多元事件条件强度与稳定性。",
+      "group": "训练与验证"
+    },
+    {
+      "id": "QR",
+      "name": "Huang、Lehalle、Rosenbaum · The queue-reactive model",
+      "url": "https://arxiv.org/abs/1312.0563",
+      "evidence": "状态依赖的队列事件机制。",
+      "group": "训练与验证"
+    },
+    {
+      "id": "HOREF7",
+      "name": "SEC · Disclosure of Order Execution Information, Release 34-99679",
+      "url": "https://www.sec.gov/files/rules/final/2024/34-99679.pdf",
+      "evidence": "执行质量与已实现价差的定义参照。本方案另计我方方向。",
+      "group": "训练与验证"
+    },
+    {
+      "id": "AS",
+      "name": "Avellaneda、Stoikov · High-frequency trading in a limit order book",
+      "url": "https://math.nyu.edu/inmemoriam/avellaneda/HighFrequencyTrading.pdf",
+      "evidence": "库存与报价控制模型，仅作独立机制对照。",
+      "group": "训练与验证"
+    },
+    {
+      "id": "AC",
+      "name": "Almgren、Chriss · Optimal execution of portfolio transactions",
+      "url": "https://www.risk.net/journal-risk/2161150/optimal-execution-portfolio-transactions",
+      "evidence": "执行成本和不确定性之间的权衡。",
+      "group": "训练与验证"
+    },
+    {
+      "id": "RL",
+      "name": "Reinforcement Learning for Trade Execution with Market and Limit Orders",
+      "url": "https://arxiv.org/abs/2507.06345",
+      "evidence": "执行强化学习的动作和目标示例，不能视作当前具备模拟或实盘环境。",
+      "group": "训练与验证"
+    },
+    {
+      "id": "LTR",
+      "name": "Poh 等 · Building Cross-Sectional Systematic Strategies by Learning to Rank",
+      "url": "https://arxiv.org/abs/2012.07149",
+      "evidence": "截面排序与两两、列表方法。",
+      "group": "训练与验证"
+    },
+    {
+      "id": "TPR19",
+      "name": "scikit-learn · Neural network models",
+      "url": "https://scikit-learn.org/stable/modules/neural_networks_supervised.html",
+      "evidence": "浅层网络、缩放和正则化。",
+      "group": "训练与验证"
+    },
+    {
+      "id": "RNN",
+      "name": "Sequence Classification of the Limit Order Book Using Recurrent Neural Networks",
+      "url": "https://arxiv.org/abs/1707.05642",
+      "evidence": "盘口序列的循环神经网络。",
+      "group": "训练与验证"
+    },
+    {
+      "id": "MOM",
+      "name": "Enhancing Time Series Momentum Strategies Using Deep Neural Networks",
+      "url": "https://arxiv.org/abs/1904.04912",
+      "evidence": "多周期趋势与波动尺度调整。",
+      "group": "训练与验证"
+    },
+    {
+      "id": "ARB",
+      "name": "Deep Learning Statistical Arbitrage",
+      "url": "https://arxiv.org/abs/2106.04028",
+      "evidence": "共同因子、残差和后续预测的分工。",
+      "group": "训练与验证"
+    },
+    {
+      "id": "MEREF4",
+      "name": "Livnat 与 Mendenhall · 盈余预期差与公告后漂移",
+      "url": "https://doi.org/10.1111/j.1475-679X.2006.00196.x",
+      "evidence": "公告前预期构造与事后漂移。",
+      "group": "训练与验证"
+    },
+    {
+      "id": "TXT",
+      "name": "FinBERT · Financial Sentiment Analysis",
+      "url": "https://arxiv.org/abs/1908.10063",
+      "evidence": "金融文本编码与情绪分析，其他语言需重验。",
+      "group": "训练与验证"
+    },
+    {
+      "id": "GRAPH",
+      "name": "Temporal Relational Ranking for Stock Prediction",
+      "url": "https://arxiv.org/abs/1809.09441",
+      "evidence": "企业关系与时序排序。",
+      "group": "训练与验证"
+    },
+    {
+      "id": "TFT",
+      "name": "Temporal Fusion Transformers",
+      "url": "https://arxiv.org/abs/1912.09363",
+      "evidence": "多期限预测及区分已知和未知输入。",
+      "group": "训练与验证"
+    },
+    {
+      "id": "TPR28",
+      "name": "arch · Volatility forecasting",
+      "url": "https://arch.readthedocs.io/en/stable/univariate/forecasting.html",
+      "evidence": "滚动波动预测与预测步对齐。",
+      "group": "训练与验证"
+    },
+    {
+      "id": "TPR29",
+      "name": "statsmodels · MarkovRegression.filter",
+      "url": "https://www.statsmodels.org/stable/generated/statsmodels.tsa.regime_switching.markov_regression.MarkovRegression.filter.html",
+      "evidence": "状态滤波，避免全样本平滑。",
+      "group": "训练与验证"
+    },
+    {
+      "id": "HAR",
+      "name": "Corsi · A Simple Approximate Long-Memory Model of Realized Volatility",
+      "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=1365738",
+      "evidence": "多尺度已实现方差回归。",
+      "group": "训练与验证"
+    }
+  ]
+}

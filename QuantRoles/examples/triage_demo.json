@@ -1,0 +1,264 @@
+{
+  "as_of": "2026-08-01T08:00:00+08:00",
+  "policy": {
+    "frozen_at": "2025-01-01T10:00:00+08:00",
+    "annual_periods": 3,
+    "quality_pct": 70,
+    "theme_pct": 70,
+    "attention_pct": 30
+  },
+  "cases": [
+    {
+      "case_id": "DEMO-A",
+      "sources": [
+        "SIMULATED-A"
+      ],
+      "available_at": "2026-07-31T18:00:00+08:00",
+      "comparable": true,
+      "last_reported_fy": 2025,
+      "annual": [
+        {
+          "fy": 2023,
+          "available_at": "2024-04-01T10:00:00+08:00",
+          "revenue": 100,
+          "parent_profit": 4
+        },
+        {
+          "fy": 2024,
+          "available_at": "2025-04-01T10:00:00+08:00",
+          "revenue": 110,
+          "parent_profit": 4
+        },
+        {
+          "fy": 2025,
+          "available_at": "2026-04-01T10:00:00+08:00",
+          "revenue": 120,
+          "parent_profit": 4
+        }
+      ],
+      "miss": false,
+      "coverage_ok": true,
+      "quality_pct": 82,
+      "theme_pct": 75,
+      "attention_pct": 24,
+      "crowded": false,
+      "priced_in": false
+    },
+    {
+      "case_id": "DEMO-B",
+      "sources": [
+        "SIMULATED-B"
+      ],
+      "available_at": "2026-07-31T18:00:00+08:00",
+      "comparable": true,
+      "last_reported_fy": 2025,
+      "annual": [
+        {
+          "fy": 2023,
+          "available_at": "2024-04-01T10:00:00+08:00",
+          "revenue": 100,
+          "parent_profit": 4
+        },
+        {
+          "fy": 2024,
+          "available_at": "2025-04-01T10:00:00+08:00",
+          "revenue": 110,
+          "parent_profit": 4
+        },
+        {
+          "fy": 2025,
+          "available_at": "2026-04-01T10:00:00+08:00",
+          "revenue": 120,
+          "parent_profit": 4
+        }
+      ],
+      "miss": false,
+      "coverage_ok": false,
+      "quality_pct": 82,
+      "theme_pct": 75,
+      "attention_pct": null,
+      "crowded": false,
+      "priced_in": false
+    },
+    {
+      "case_id": "DEMO-C",
+      "sources": [
+        "SIMULATED-C"
+      ],
+      "available_at": "2026-07-31T18:00:00+08:00",
+      "comparable": true,
+      "last_reported_fy": 2025,
+      "annual": [
+        {
+          "fy": 2023,
+          "available_at": "2024-04-01T10:00:00+08:00",
+          "revenue": 100,
+          "parent_profit": 4
+        },
+        {
+          "fy": 2024,
+          "available_at": "2025-04-01T10:00:00+08:00",
+          "revenue": 110,
+          "parent_profit": 4
+        },
+        {
+          "fy": 2025,
+          "available_at": "2026-04-01T10:00:00+08:00",
+          "revenue": 120,
+          "parent_profit": 4
+        }
+      ],
+      "miss": false,
+      "coverage_ok": true,
+      "quality_pct": 82,
+      "theme_pct": 75,
+      "attention_pct": 24,
+      "crowded": true,
+      "priced_in": false
+    },
+    {
+      "case_id": "DEMO-D",
+      "sources": [
+        "SIMULATED-D"
+      ],
+      "available_at": "2026-07-31T18:00:00+08:00",
+      "comparable": true,
+      "last_reported_fy": 2025,
+      "annual": [
+        {
+          "fy": 2023,
+          "available_at": "2024-04-01T10:00:00+08:00",
+          "revenue": 100,
+          "parent_profit": 4
+        },
+        {
+          "fy": 2024,
+          "available_at": "2025-04-01T10:00:00+08:00",
+          "revenue": 110,
+          "parent_profit": 4
+        },
+        {
+          "fy": 2025,
+          "available_at": "2026-04-01T10:00:00+08:00",
+          "revenue": 120,
+          "parent_profit": 4
+        }
+      ],
+      "miss": true,
+      "coverage_ok": true,
+      "quality_pct": 82,
+      "theme_pct": 75,
+      "attention_pct": 24,
+      "crowded": false,
+      "priced_in": false
+    },
+    {
+      "case_id": "DEMO-E",
+      "sources": [
+        "SIMULATED-E"
+      ],
+      "available_at": "2026-07-31T18:00:00+08:00",
+      "comparable": true,
+      "last_reported_fy": 2025,
+      "annual": [
+        {
+          "fy": 2023,
+          "available_at": "2024-04-01T10:00:00+08:00",
+          "revenue": 100,
+          "parent_profit": 4
+        },
+        {
+          "fy": 2024,
+          "available_at": "2025-04-01T10:00:00+08:00",
+          "revenue": 110,
+          "parent_profit": 4
+        },
+        {
+          "fy": 2025,
+          "available_at": "2026-04-01T10:00:00+08:00",
+          "revenue": 120,
+          "parent_profit": 4
+        }
+      ],
+      "miss": false,
+      "coverage_ok": true,
+      "quality_pct": 82,
+      "theme_pct": 75,
+      "attention_pct": 60,
+      "crowded": false,
+      "priced_in": false
+    },
+    {
+      "case_id": "DEMO-F",
+      "sources": [
+        "SIMULATED-F"
+      ],
+      "available_at": "2026-07-31T18:00:00+08:00",
+      "comparable": true,
+      "last_reported_fy": 2025,
+      "annual": [
+        {
+          "fy": 2023,
+          "available_at": "2024-04-01T10:00:00+08:00",
+          "revenue": 100,
+          "parent_profit": -3
+        },
+        {
+          "fy": 2024,
+          "available_at": "2025-04-01T10:00:00+08:00",
+          "revenue": 110,
+          "parent_profit": -3
+        },
+        {
+          "fy": 2025,
+          "available_at": "2026-04-01T10:00:00+08:00",
+          "revenue": 120,
+          "parent_profit": -3
+        }
+      ],
+      "miss": false,
+      "coverage_ok": true,
+      "quality_pct": 82,
+      "theme_pct": 75,
+      "attention_pct": 24,
+      "crowded": false,
+      "priced_in": false
+    },
+    {
+      "case_id": "DEMO-G",
+      "sources": [
+        "SIMULATED-G"
+      ],
+      "available_at": "2026-08-02T10:00:00+08:00",
+      "comparable": true,
+      "last_reported_fy": 2025,
+      "annual": [
+        {
+          "fy": 2023,
+          "available_at": "2024-04-01T10:00:00+08:00",
+          "revenue": 100,
+          "parent_profit": 4
+        },
+        {
+          "fy": 2024,
+          "available_at": "2025-04-01T10:00:00+08:00",
+          "revenue": 110,
+          "parent_profit": 4
+        },
+        {
+          "fy": 2025,
+          "available_at": "2026-04-01T10:00:00+08:00",
+          "revenue": 120,
+          "parent_profit": 4
+        }
+      ],
+      "miss": false,
+      "coverage_ok": true,
+      "quality_pct": 82,
+      "theme_pct": 75,
+      "attention_pct": 24,
+      "crowded": false,
+      "priced_in": false
+    }
+  ]
+}

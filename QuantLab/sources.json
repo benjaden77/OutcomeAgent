@@ -1,0 +1,261 @@
+[
+  {
+    "id": "OFI",
+    "group": "订单簿",
+    "name": "Cont、Kukanov、Stoikov · The Price Impact of Order Book Events",
+    "url": "https://arxiv.org/abs/1011.6402",
+    "evidence": "最优档订单净流与同期价格变动、深度的关系。用快照重构会丢失帧间事件。"
+  },
+  {
+    "id": "MLO",
+    "group": "订单簿",
+    "name": "Xu、Gould、Howison · Multi-Level Order-Flow Imbalance",
+    "url": "https://arxiv.org/abs/1907.06230",
+    "evidence": "六只美股的多档流量解释同期中价。本文的归一与谱特征为拓展。"
+  },
+  {
+    "id": "QI",
+    "group": "订单簿",
+    "name": "Gould、Bonart · Queue Imbalance",
+    "url": "https://arxiv.org/abs/1512.03492",
+    "evidence": "研究下一次中价移动方向。本次改为固定五秒三分类，任务不同。"
+  },
+  {
+    "id": "DL",
+    "group": "订单簿",
+    "name": "Zhang、Zohren、Roberts · DeepLOB",
+    "url": "https://arxiv.org/abs/1808.03668",
+    "evidence": "从盘口空间和时间结构学习方向。五档版要调整核形状并重训。"
+  },
+  {
+    "id": "DOF",
+    "group": "订单簿",
+    "name": "Kolm、Turiel、Westray · Deep order flow imbalance",
+    "url": "https://onlinelibrary.wiley.com/doi/10.1111/mafi.12413",
+    "evidence": "115 只 Nasdaq 股票，多期限收益预测。先比较较平稳的订单流和原始价格。"
+  },
+  {
+    "id": "FIL",
+    "group": "成交与成本",
+    "name": "Deep Attentive Survival Analysis in Limit Order Books",
+    "url": "https://arxiv.org/abs/2306.05479",
+    "evidence": "把限价单等待时间作为生存问题。需有订单或经验证的队列模拟。"
+  },
+  {
+    "id": "HAW",
+    "group": "订单簿",
+    "name": "Bacry 等 · Hawkes processes in finance",
+    "url": "https://arxiv.org/abs/1502.04592",
+    "evidence": "用多变量点过程刻画事件间激发，秒级快照难以支撑逐笔强度识别。"
+  },
+  {
+    "id": "QR",
+    "group": "成交与成本",
+    "name": "Huang、Lehalle、Rosenbaum · The queue-reactive model",
+    "url": "https://arxiv.org/abs/1312.0563",
+    "evidence": "以队列状态估计不同事件的到达强度，为模拟提供结构参照。"
+  },
+  {
+    "id": "LOB",
+    "group": "成交与成本",
+    "name": "Deep Limit Order Book Forecasting · LOBFrame",
+    "url": "https://arxiv.org/abs/2403.09267",
+    "evidence": "强调完整交易路径，预测改善未必能转为交易机会。"
+  },
+  {
+    "id": "AS",
+    "group": "成交与成本",
+    "name": "Avellaneda、Stoikov · High-frequency trading in a limit order book",
+    "url": "https://math.nyu.edu/inmemoriam/avellaneda/HighFrequencyTrading.pdf",
+    "evidence": "库存风险影响双边报价基准，真实委托需重新校准到达与成交。"
+  },
+  {
+    "id": "AC",
+    "group": "成交与成本",
+    "name": "Almgren、Chriss · Optimal execution of portfolio transactions",
+    "url": "https://www.risk.net/journal-risk/2161150/optimal-execution-portfolio-transactions",
+    "evidence": "大单拆分的冲击与持有风险存在权衡。"
+  },
+  {
+    "id": "RL",
+    "group": "成交与成本",
+    "name": "Reinforcement Learning for Trade Execution with Market and Limit Orders",
+    "url": "https://arxiv.org/abs/2507.06345",
+    "evidence": "执行策略研究候选，仿真奖励不代表真实收益。"
+  },
+  {
+    "id": "GKX",
+    "group": "截面与组合",
+    "name": "Gu、Kelly、Xiu · Empirical Asset Pricing via Machine Learning",
+    "url": "https://www.nber.org/papers/w25398",
+    "evidence": "资产定价中的线性、树和神经网络比较，不能把美股月频成绩移植到日内。"
+  },
+  {
+    "id": "LTR",
+    "group": "截面与组合",
+    "name": "Building Cross-Sectional Systematic Strategies by Learning to Rank",
+    "url": "https://arxiv.org/abs/2012.07149",
+    "evidence": "直接学习同期相对顺序，与逐股回归排序比较。"
+  },
+  {
+    "id": "MOM",
+    "group": "截面与组合",
+    "name": "Enhancing Time Series Momentum Strategies Using Deep Neural Networks",
+    "url": "https://arxiv.org/abs/1904.04912",
+    "evidence": "时间序列动量与端到端风险调整目标的研究参照。"
+  },
+  {
+    "id": "ARB",
+    "group": "截面与组合",
+    "name": "Deep Learning Statistical Arbitrage",
+    "url": "https://arxiv.org/abs/2106.04028",
+    "evidence": "因子剥离、残差序列和组合决策分离研究。"
+  },
+  {
+    "id": "GRAPH",
+    "group": "截面与组合",
+    "name": "Temporal Relational Ranking for Stock Prediction",
+    "url": "https://arxiv.org/abs/1809.09441",
+    "evidence": "研究公司关系和序列排序。关系图也必须按历史版本重建。"
+  },
+  {
+    "id": "TXT",
+    "group": "截面与组合",
+    "name": "FinBERT · Financial Sentiment Analysis",
+    "url": "https://arxiv.org/abs/1908.10063",
+    "evidence": "金融文本情绪分类，需另行验证繁体中文和事件去重。"
+  },
+  {
+    "id": "RV",
+    "group": "波动与流动性",
+    "name": "Andersen 等 · Modeling and Forecasting Realized Volatility",
+    "url": "https://onlinelibrary.wiley.com/doi/10.1111/1468-0262.00418",
+    "evidence": "讨论由高频数据构造已实现波动率及预测。日频滚动指标仅为工程代理。"
+  },
+  {
+    "id": "BV",
+    "group": "波动与流动性",
+    "name": "Barndorff-Nielsen、Shephard · Power and Bipower Variation",
+    "url": "https://public.econ.duke.edu/~get/browse/courses/883/Spr16/COURSE-MATERIALS/Z_Papers/BNSJFEC2004.pdf",
+    "evidence": "双幂变差与跳跃，短窗应用需警惕噪声。"
+  },
+  {
+    "id": "PK",
+    "group": "波动与流动性",
+    "name": "Parkinson · The Extreme Value Method",
+    "url": "https://www-2.rotman.utoronto.ca/~kan/3032/pdf/FinancialAssetReturns/Parkinson_JB_1980.pdf",
+    "evidence": "用高低价跨度估波动，未包含隔夜跳空。"
+  },
+  {
+    "id": "AM",
+    "group": "波动与流动性",
+    "name": "Amihud · Illiquidity and stock returns",
+    "url": "https://www.sciencedirect.com/science/article/pii/S1386418101000246",
+    "evidence": "日绝对收益与成交额之比。分时计算是可检验的改造。"
+  },
+  {
+    "id": "HAR",
+    "group": "波动与流动性",
+    "name": "Corsi · A Simple Approximate Long-Memory Model of Realized Volatility",
+    "url": "https://papers.ssrn.com/sol3/papers.cfm?abstract_id=1365738",
+    "evidence": "多尺度波动基准。不能由波动预测单独决定方向。"
+  },
+  {
+    "id": "TFT",
+    "group": "时序与工具",
+    "name": "Temporal Fusion Transformers",
+    "url": "https://arxiv.org/abs/1912.09363",
+    "evidence": "多步预测与变量选择。严格区分未来已知日历和未来未知特征。"
+  },
+  {
+    "id": "TCN",
+    "group": "时序与工具",
+    "name": "Bai 等 · An Empirical Evaluation of Generic Convolutional and Recurrent Networks",
+    "url": "https://arxiv.org/abs/1803.01271",
+    "evidence": "因果卷积的序列基准。非金融数据结果不能视为策略证据。"
+  },
+  {
+    "id": "RNN",
+    "group": "时序与工具",
+    "name": "Sequence Classification of the Limit Order Book Using Recurrent Neural Networks",
+    "url": "https://arxiv.org/abs/1707.05642",
+    "evidence": "盘口时序分类，跨交易日应重置状态。"
+  },
+  {
+    "id": "GB",
+    "group": "时序与工具",
+    "name": "LightGBM · A Highly Efficient Gradient Boosting Decision Tree",
+    "url": "https://papers.nips.cc/paper_files/paper/2017/hash/6449f44a102fde848669bdd9eb6b76fa-Abstract.html",
+    "evidence": "高效表格模型候选。本次实测使用 sklearn 自带直方图提升树。"
+  },
+  {
+    "id": "ENS",
+    "group": "时序与工具",
+    "name": "scikit-learn · Ensembles",
+    "url": "https://scikit-learn.org/stable/modules/ensemble.html",
+    "evidence": "ExtraTrees 和直方图提升树的实现与假设。"
+  },
+  {
+    "id": "LIN",
+    "group": "时序与工具",
+    "name": "scikit-learn · Linear models",
+    "url": "https://scikit-learn.org/stable/modules/linear_model.html",
+    "evidence": "岭回归与正则化逻辑回归的接口说明。"
+  },
+  {
+    "id": "CAL",
+    "group": "验证",
+    "name": "scikit-learn · Probability calibration",
+    "url": "https://scikit-learn.org/stable/modules/calibration.html",
+    "evidence": "分类概率的校准与可靠性图。校准需要独立的过去数据。"
+  },
+  {
+    "id": "OVF",
+    "group": "验证",
+    "name": "Bailey 等 · The Probability of Backtest Overfitting",
+    "url": "https://scholarworks.wmich.edu/math_pubs/42/",
+    "evidence": "试验越多越要记录失败和保留真正未见区间。本次未估计 PBO。"
+  },
+  {
+    "id": "TW",
+    "group": "样本",
+    "name": "FinMind · TaiwanStockPrice 字段与接口",
+    "url": "https://finmind.github.io/tutor/TaiwanMarket/Technical/",
+    "evidence": "固定八股与 TAIEX 原始价，未做复权，不能解释为总报酬。"
+  },
+  {
+    "id": "US",
+    "group": "样本",
+    "name": "LOBSTER · 2012-06-21 Nasdaq 官方示例入口",
+    "url": "https://php.lobsterdata.com/info/DataSamples.php",
+    "evidence": "AMZN、AAPL、MSFT、INTC、GOOG 五档文件，同一天同场所。"
+  },
+  {
+    "id": "MSG",
+    "group": "样本",
+    "name": "LOBSTER · 消息与订单簿结构",
+    "url": "https://php.lobsterdata.com/info/DataStructure.php",
+    "evidence": "按同序号配对。成交方向依据挂单方反推，不能与委托量混用。"
+  },
+  {
+    "id": "PEAD",
+    "group": "截面与组合",
+    "name": "A review of the Post-Earnings-Announcement Drift",
+    "url": "https://www.sciencedirect.com/science/article/pii/S2214635020303750",
+    "evidence": "财报公告后漂移的研究综述。预期差定义、公告时间与可交易成本需逐市场核对。"
+  },
+  {
+    "id": "STATE",
+    "group": "截面与组合",
+    "name": "Ang、Timmermann · Regime Changes and Financial Markets",
+    "url": "https://www.nber.org/papers/w17182",
+    "evidence": "用市场状态变化解释模型不稳定，实际可用状态只能由过去信息估计。"
+  },
+  {
+    "id": "GARCH",
+    "group": "波动与流动性",
+    "name": "Bollerslev · Generalized autoregressive conditional heteroskedasticity",
+    "url": "https://www.sciencedirect.com/science/article/pii/0304407686900631",
+    "evidence": "用过去创新和条件方差形成具有记忆的方差预测。"
+  }
+]

@@ -1,0 +1,28 @@
+{
+  "hf": [
+    "hf_spread_bp",
+    "hf_imbalance_l1",
+    "hf_imbalance_l5",
+    "hf_ofi_l1_norm",
+    "hf_ofi_l5_norm",
+    "hf_mid_velocity",
+    "hf_mid_accel",
+    "hf_mid_ret_8",
+    "hf_trade_imb_8",
+    "hf_flow_pca_share"
+  ],
+  "mf": [
+    "mf_return_1",
+    "mf_return_5",
+    "mf_mom_20",
+    "mf_acceleration",
+    "mf_fit_speed_7",
+    "mf_vol_20",
+    "mf_volume_z",
+    "mf_vwap_gap",
+    "mf_relative_5",
+    "mf_residual",
+    "mf_range",
+    "mf_drawdown_20"
+  ]
+}
