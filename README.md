@@ -50,6 +50,8 @@ Look for both delegations in the activity log. A useful review checks the restor
 
 Invoke **OutcomeAgent v3** in plain language. The installer does not register a `$outcome-agent` shortcut, start a scheduler or connect separate chats.
 
+**Two local chats on a Mac** · [Set up independent review](handoff/README.md) with separate developer and reviewer roles. The optional bridge keeps a local evidence manifest and returns requested changes to the developer.
+
 ## 3. Run a bounded development task
 
 ```text

@@ -48,6 +48,8 @@ OutcomeAgent v3，只读演练。请分别委派 integration_planner 和 outcome
 
 日常在对话中直接说 **OutcomeAgent v3**。安装器不会注册 `$outcome-agent` 快捷方式、开启定时任务或连接两个独立对话。
 
+**两个本地对话独立验收** · [配置方案 B](handoff/README.zh-CN.md)，让 Codex 开发端提交原始证据，ChatGPT Work 主审先独立判断，再将返工要求交还开发端。
+
 ## 3. 运行一次有预算的开发任务
 
 ```text

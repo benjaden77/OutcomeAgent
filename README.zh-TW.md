@@ -49,6 +49,8 @@ OutcomeAgent v3，請進行唯讀演練，以繁體中文回覆。
 
 在對話中直接提到 **OutcomeAgent v3** 即可。安裝程式不會註冊 `$outcome-agent` 捷徑、啟動排程或連接不同的對話。
 
+**兩個本機對話獨立驗收** · [設定方案 B](handoff/README.zh-TW.md)，由 Codex 開發端提交原始證據，ChatGPT Work 主審先獨立判斷，再將修正要求交回開發端。
+
 ## 3. 指定開發範圍與嘗試次數
 
 ```text
